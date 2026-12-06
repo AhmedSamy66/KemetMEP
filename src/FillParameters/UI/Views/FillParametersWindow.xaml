@@ -1,0 +1,217 @@
+﻿<Window x:Class="FillParameters.UI.Views.FillParametersWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:k="clr-namespace:KemetUI"
+        Title="Fill Parameters"
+        Width="640" Height="740" MinWidth="600" MinHeight="660"
+        Style="{DynamicResource Window.Kemet}">
+
+    <!-- Look and feel comes ONLY from the Kemet design system: no colours, fonts or styles of its own in this file. -->
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/FillParameters;component/UI/Design/KemetTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ============================================================ header -->
+        <Border Grid.Row="0" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="0,0,0,1" Padding="{DynamicResource Thickness.Header}">
+            <StackPanel>
+                <TextBlock Style="{DynamicResource Text.Title}" Text="Fill Parameters"/>
+                <TextBlock Style="{DynamicResource Text.Muted}" Margin="0,2,0,0"
+                           Text="Fill element parameters from the architectural link, from a GUID, or from a CSV file."/>
+            </StackPanel>
+        </Border>
+
+        <!-- ============================================================ content -->
+        <Grid Grid.Row="1" Margin="{DynamicResource Thickness.Page}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TabControl Grid.Row="0" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}" IsEnabled="{Binding IsIdle}">
+
+                <!-- ====================================================== Rooms -->
+                <TabItem Header="Rooms">
+                    <Border Style="{DynamicResource Card}" VerticalAlignment="Top">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{DynamicResource Size.Label}"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Arch link"/>
+                            <ComboBox Grid.Row="0" Grid.Column="1" Margin="{DynamicResource Thickness.Row}"
+                                      ItemsSource="{Binding LinkNames}" SelectedItem="{Binding SelectedLinkName, Mode=TwoWay}"/>
+                            <Button Grid.Row="0" Grid.Column="2" Style="{DynamicResource Button.Ghost}" Margin="8,0,0,12" Content="Refresh"
+                                    Command="{Binding RefreshLinksCommand}" ToolTip="Re-read the Revit links of the active project"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Room name parameter"/>
+                            <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="{DynamicResource Thickness.Row}"
+                                     k:Hint.Text="Parameter name, e.g. Room Name"
+                                     Text="{Binding RoomNameParameter, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Room number parameter"/>
+                            <TextBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="{DynamicResource Thickness.Row}"
+                                     k:Hint.Text="Parameter name, e.g. Room Number"
+                                     Text="{Binding RoomNumberParameter, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,4,0,0">
+                                <Button Style="{DynamicResource Button.Primary}" Content="Fill automatically"
+                                        Command="{Binding FillRoomsAutomaticCommand}"/>
+                                <Button Margin="{DynamicResource Thickness.ButtonGap}" Content="Fill by selection"
+                                        Command="{Binding FillRoomsBySelectionCommand}"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Style="{DynamicResource Text.Help}" Margin="0,16,0,0"
+                                       Text="Automatically: select the elements; each one gets the name and number of the room found at its location in the selected link. By selection: select the elements, then click a room in the link; repeat as many times as you need and press Esc to finish."/>
+                        </Grid>
+                    </Border>
+                </TabItem>
+
+                <!-- ====================================================== GUID -->
+                <TabItem Header="GUID">
+                    <Border Style="{DynamicResource Card}" VerticalAlignment="Top">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{DynamicResource Size.Label}"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="GUID parameter"/>
+                            <TextBox Grid.Row="0" Grid.Column="1" Margin="{DynamicResource Thickness.Row}"
+                                     k:Hint.Text="Parameter name, e.g. GUID"
+                                     Text="{Binding GuidParameter, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,4,0,0">
+                                <Button Style="{DynamicResource Button.Primary}" Content="Fill GUID" Command="{Binding FillGuidCommand}"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Style="{DynamicResource Text.Help}" Margin="0,16,0,0"
+                                       Text="Select the elements; the UniqueId of each element is written into its text parameter."/>
+                        </Grid>
+                    </Border>
+                </TabItem>
+
+                <!-- ====================================================== CSV -->
+                <TabItem Header="CSV">
+                    <Border Style="{DynamicResource Card}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- file -->
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" k:Hint.Text="CSV file path"
+                                         Text="{Binding CsvFilePath, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Button Grid.Column="1" Margin="{DynamicResource Thickness.ButtonGap}" Content="Browse..." Click="BrowseCsvButton_Click"/>
+                                <Button Grid.Column="2" Style="{DynamicResource Button.Ghost}" Margin="4,0,0,0" Content="Reload"
+                                        Command="{Binding ReloadCsvCommand}" ToolTip="Read the file again (after you edited it)"/>
+                            </Grid>
+
+                            <TextBlock Grid.Row="1" Style="{DynamicResource Text.Help}" Margin="0,6,0,12" Text="{Binding CsvInfoText}"/>
+
+                            <!-- id column -->
+                            <Grid Grid.Row="2" Margin="{DynamicResource Thickness.Row}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{DynamicResource Size.Label}"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Element ID column"/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding CsvColumnNames}" SelectedItem="{Binding IdColumn, Mode=TwoWay}"/>
+                            </Grid>
+
+                            <!-- parameter columns -->
+                            <Grid Grid.Row="3" Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Parameter columns (header = parameter name)"/>
+                                <Button Grid.Column="1" Style="{DynamicResource Button.Ghost}" Content="All" Command="{Binding SelectAllColumnsCommand}"/>
+                                <Button Grid.Column="2" Style="{DynamicResource Button.Ghost}" Content="None" Command="{Binding ClearColumnsCommand}"/>
+                            </Grid>
+
+                            <ListBox Grid.Row="4" MinHeight="90" ItemsSource="{Binding ParameterColumns}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" Content="{Binding Name}"/>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+
+                            <CheckBox Grid.Row="5" Margin="0,12,0,0" IsChecked="{Binding SkipEmptyValues, Mode=TwoWay}"
+                                      Content="Skip empty cells (keep the value already in the element)"/>
+
+                            <StackPanel Grid.Row="6" Orientation="Horizontal" Margin="0,16,0,0">
+                                <Button Style="{DynamicResource Button.Primary}" Content="Fill current selection"
+                                        Command="{Binding FillCsvCurrentSelectionCommand}"
+                                        ToolTip="Fill the elements that are selected in Revit right now"/>
+                                <Button Margin="{DynamicResource Thickness.ButtonGap}" Content="Pick elements &amp; fill"
+                                        Command="{Binding FillCsvPickedElementsCommand}"
+                                        ToolTip="Select the elements by rectangle, then fill them"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="7" Style="{DynamicResource Text.Help}" Margin="0,16,0,0"
+                                       Text="Each selected element is matched to its CSV row by the Element ID column (a Revit ElementId or a UniqueId). Every ticked column is written into the instance parameter with the same name. Numbers are read in the units the project shows."/>
+                        </Grid>
+                    </Border>
+                </TabItem>
+            </TabControl>
+
+            <!-- result of the last run -->
+            <StackPanel Grid.Row="1" Margin="0,16,0,0">
+                <TextBlock Style="{DynamicResource Text.FieldLabel}" Text="Result" Margin="0,0,0,6"/>
+                <TextBox Height="104" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         Text="{Binding ReportText, Mode=OneWay}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ============================================================ footer -->
+        <Border Grid.Row="2" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="0,1,0,0" Padding="{DynamicResource Thickness.Footer}">
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Content="Close" IsCancel="True" Click="CloseButton_Click"/>
+                <TextBlock Style="{DynamicResource Text.Help}" VerticalAlignment="Center" Margin="0,0,16,0" Text="{Binding StatusText}"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

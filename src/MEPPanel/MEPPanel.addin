@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<RevitAddIns>
+	<AddIn Type="Application">
+		<Name>MEP Panel</Name>
+		<Assembly>MEPPanel\MEPPanel.dll</Assembly>
+		<AddInId>32B04325-07C9-4B38-A538-FEC23CB578B9</AddInId>
+		<FullClassName>MEPPanel.Plugin</FullClassName>
+		<VendorId>Ahmed Samy</VendorId>
+		<VendorDescription>@Learndynamo</VendorDescription>
+	</AddIn>
+</RevitAddIns>

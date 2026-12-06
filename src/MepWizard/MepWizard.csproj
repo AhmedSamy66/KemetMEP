@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	  MepWizard - stand-alone add-in started by the MEP Panel host (no .addin file).
+	  Framework, Revit references, version, compile symbols and the copy-to-Revit step come from
+	  Directory.Build.props / Directory.Build.targets at the solution root.
+	-->
+	<PropertyGroup>
+		<AssemblyName>MepWizard</AssemblyName>
+		<RootNamespace>MepWizard</RootNamespace>
+		<UseKemetDesign>true</UseKemetDesign>
+	</PropertyGroup>
+
+</Project>

@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!--
+      KEMET DESIGN SYSTEM - non-colour tokens: type, spacing (4 px grid), shape, sizes.
+      Use these keys instead of numbers in views: Margin="{StaticResource Space.M}" etc.
+    -->
+
+    <!-- type -->
+    <FontFamily x:Key="Font.Family">Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Mono">Consolas</FontFamily>
+    <sys:Double x:Key="Font.Size.Caption">11</sys:Double>
+    <sys:Double x:Key="Font.Size.Small">12</sys:Double>
+    <sys:Double x:Key="Font.Size.Body">13</sys:Double>
+    <sys:Double x:Key="Font.Size.Heading">15</sys:Double>
+    <sys:Double x:Key="Font.Size.Title">20</sys:Double>
+    <sys:Double x:Key="Font.Size.Display">32</sys:Double>
+
+    <!-- spacing: multiples of 4 -->
+    <sys:Double x:Key="Space.XS">4</sys:Double>
+    <sys:Double x:Key="Space.S">8</sys:Double>
+    <sys:Double x:Key="Space.M">12</sys:Double>
+    <sys:Double x:Key="Space.L">16</sys:Double>
+    <sys:Double x:Key="Space.XL">24</sys:Double>
+    <Thickness x:Key="Thickness.Page">24</Thickness>
+    <Thickness x:Key="Thickness.Header">24,16</Thickness>
+    <Thickness x:Key="Thickness.Footer">24,12</Thickness>
+    <Thickness x:Key="Thickness.Card">16</Thickness>
+    <Thickness x:Key="Thickness.Row">0,0,0,12</Thickness>
+    <Thickness x:Key="Thickness.ButtonGap">8,0,0,0</Thickness>
+
+    <!-- shape -->
+    <CornerRadius x:Key="Radius.Control">6</CornerRadius>
+    <CornerRadius x:Key="Radius.Card">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Pill">11</CornerRadius>
+
+    <!-- sizes -->
+    <sys:Double x:Key="Size.Control">32</sys:Double>
+    <sys:Double x:Key="Size.ControlSmall">26</sys:Double>
+    <GridLength x:Key="Size.Label">170</GridLength>
+    <!-- GridLength, not Double: it is used as the width of the label column of a Grid -->
+    <sys:Double x:Key="Size.Icon">16</sys:Double>
+
+</ResourceDictionary>

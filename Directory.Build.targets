@@ -1,0 +1,22 @@
+﻿<Project>
+
+	<!-- After every build: copy the DLL to the DLL folder of the add-in (...\Addins\<version>\MEPPanel, no .pdb).
+	     If Revit is running (DLL locked) the copy only warns instead of failing the build.
+	     build-installer.ps1 passes SkipDeploy=true so packaging never touches the developer's Revit. -->
+	<Target Name="DeployToRevit" AfterTargets="Build" Condition="'$(APPDATA)' != '' And '$(SkipDeploy)' != 'true'">
+		<Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AddinDllDir)" ContinueOnError="true" />
+	</Target>
+
+	<!-- Kemet design system (src\Shared\Design, src\Shared\UI, src\Shared\Mvvm): linked as SOURCE into every project that sets
+	     <UseKemetDesign>true</UseKemetDesign> in its csproj, so each add-in carries its own copy (no shared DLL) and all of them
+	     are built from the same files. XAML lands at UI\Design\ inside the assembly: /<AssemblyName>;component/UI/Design/KemetTheme.xaml -->
+	<PropertyGroup>
+		<KemetSharedDir>$(MSBuildThisFileDirectory)src\Shared\</KemetSharedDir>
+	</PropertyGroup>
+	<ItemGroup Condition="'$(UseKemetDesign)' == 'true'">
+		<Page Include="$(KemetSharedDir)Design\*.xaml" Link="UI\Design\%(Filename)%(Extension)" />
+		<Compile Include="$(KemetSharedDir)UI\*.cs" Link="UI\Design\%(Filename)%(Extension)" />
+		<Compile Include="$(KemetSharedDir)Mvvm\*.cs" Link="UI\Mvvm\%(Filename)%(Extension)" />
+	</ItemGroup>
+
+</Project>

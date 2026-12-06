@@ -1,0 +1,55 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Debug2024" />
+    <BuildType Name="Release" />
+    <BuildType Name="Release2024" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+    <File Path="build-installer.ps1" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="installer/KemetMEP.iss" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/FillParameters/FillParameters.csproj" Id="c02abb8c-135b-4ca1-88d0-be7f2b685f96" />
+    <Project Path="src/MEPPanel/MEPPanel.csproj" />
+    <Project Path="src/MepWizard/MepWizard.csproj" Id="5f3cf9a2-ef52-4ad9-9dee-37e8db78e330" />
+    <Project Path="src/SprinklersCounter/SprinklersCounter.csproj" Id="64a7ef3e-339d-418f-8f26-299f73c949fc" />
+  </Folder>
+  <Folder Name="/src/Shared/" />
+  <Folder Name="/src/Shared/Common/" />
+  <Folder Name="/src/Shared/Common/DirectContext3D/">
+    <File Path="src/Shared/Common/DirectContext3D/CameraSnapshot.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/CursorTooltip.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/Dc3DEngine.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/Dc3DNative.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/Dc3DOptions.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/Dc3DRegistry.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/Dc3DServerBase.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/Dc3DTheme.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/Dc3DTool.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/DrawBatch.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/RayMath.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/ScreenHit.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/ViewCameras.cs" />
+  </Folder>
+  <Folder Name="/src/Shared/Design/">
+    <File Path="src/Shared/Design/Controls.xaml" />
+    <File Path="src/Shared/Design/KemetTheme.xaml" />
+    <File Path="src/Shared/Design/Palette.Dark.xaml" />
+    <File Path="src/Shared/Design/Palette.Light.xaml" />
+    <File Path="src/Shared/Design/Tokens.xaml" />
+  </Folder>
+  <Folder Name="/src/Shared/Mvvm/">
+    <File Path="src/Shared/Mvvm/RelayCommand.cs" />
+    <File Path="src/Shared/Mvvm/ViewModelBase.cs" />
+  </Folder>
+  <Folder Name="/src/Shared/UI/">
+    <File Path="src/Shared/UI/Hint.cs" />
+    <File Path="src/Shared/UI/KemetTheme.cs" />
+    <File Path="src/Shared/UI/ThemeMode.cs" />
+  </Folder>
+</Solution>

@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      KEMET DESIGN SYSTEM - the single entry point. A window merges ONLY this file (see the window template):
+
+        <Window.Resources>
+          <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+              <ResourceDictionary Source="/<AssemblyName>;component/UI/Design/KemetTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+          </ResourceDictionary>
+        </Window.Resources>
+
+      and calls KemetTheme.Initialize(this, revitMainWindowHandle) in its constructor (after InitializeComponent).
+      The light palette arrives through Controls.xaml; the dark one is applied by code on top of it.
+    -->
+    <ResourceDictionary.MergedDictionaries>
+        <!-- Controls.xaml merges Palette.Light.xaml and Tokens.xaml itself -->
+        <ResourceDictionary Source="Controls.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+</ResourceDictionary>

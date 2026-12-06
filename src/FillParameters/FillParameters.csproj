@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	  FillParameters - stand-alone Revit command add-in (DLL only, NO .addin file).
+	  Launched from the "Kemet MEP" ribbon tab of the MEP Panel host add-in (class FillParameters.Commands.FillParametersCommand).
+	  Framework, Revit references, version, compile symbols and the copy-to-Revit step are shared by all projects
+	  and live in Directory.Build.props / Directory.Build.targets at the solution root.
+	-->
+	<PropertyGroup>
+		<AssemblyName>FillParameters</AssemblyName>
+		<RootNamespace>FillParameters</RootNamespace>
+		<UseKemetDesign>true</UseKemetDesign>
+	</PropertyGroup>
+
+</Project>

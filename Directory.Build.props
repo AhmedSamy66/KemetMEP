@@ -1,0 +1,65 @@
+﻿<Project>
+
+	<!--
+	  Settings shared by EVERY project of the solution (host add-in and stand-alone add-ins).
+	  One source tree, two kinds of Revit:
+	    Revit 2025 and newer -> .NET 8   (net8.0-windows)
+	    Revit 2024 and older -> .NET Framework 4.8 (net48)
+	  Visual Studio: Debug / Release = Revit 2026,  Debug2024 / Release2024 = Revit 2024.
+	  Command line:  dotnet build -c Release2024     or     dotnet build -p:RevitVersion=2025
+	  Symbols defined automatically: REVIT2024 ... and REVIT2024_OR_GREATER, REVIT2025_OR_GREATER, REVIT2026_OR_GREATER.
+	-->
+	<PropertyGroup>
+		<Configurations>Debug;Release;Debug2024;Release2024</Configurations>
+		<RevitVersion Condition="'$(RevitVersion)' == '' And ('$(Configuration)' == 'Debug2024' Or '$(Configuration)' == 'Release2024')">2024</RevitVersion>
+		<RevitVersion Condition="'$(RevitVersion)' == ''">2026</RevitVersion>
+		<!-- build-installer.ps1 passes RevitInstallDir (no trailing backslash, so quoting paths with spaces is safe) -->
+		<RevitPath Condition="'$(RevitInstallDir)' != ''">$(RevitInstallDir)\</RevitPath>
+		<RevitPath Condition="'$(RevitPath)' == ''">C:\Program Files\Autodesk\Revit $(RevitVersion)\</RevitPath>
+		<!-- Per-user Revit add-ins folder: MEPPanel.addin sits here, and next to it a folder with the same name holds every DLL. -->
+		<AddinDir>$(APPDATA)\Autodesk\Revit\Addins\$(RevitVersion)\</AddinDir>
+		<AddinFolderName>MEPPanel</AddinFolderName>
+		<AddinDllDir>$(AddinDir)$(AddinFolderName)\</AddinDllDir>
+
+		<!-- The product version: also the version of the installer. -->
+		<Version>1.0.0</Version>
+		<LangVersion>latest</LangVersion>
+		<Nullable>disable</Nullable>
+		<ImplicitUsings>disable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<DefineConstants>$(DefineConstants);REVIT$(RevitVersion)</DefineConstants>
+		<StartAction>Program</StartAction>
+		<StartProgram>$(RevitPath)Revit.exe</StartProgram>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="$(RevitVersion) &gt;= 2025">
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<EnableDynamicLoading>true</EnableDynamicLoading>
+	</PropertyGroup>
+	<PropertyGroup Condition="$(RevitVersion) &lt; 2025">
+		<TargetFramework>net48</TargetFramework>
+	</PropertyGroup>
+
+	<!-- #if REVIT2024_OR_GREATER ... #endif  (for API differences between versions, e.g. ElementId.Value) -->
+	<PropertyGroup Condition="$(RevitVersion) &gt;= 2024">
+		<DefineConstants>$(DefineConstants);REVIT2024_OR_GREATER</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="$(RevitVersion) &gt;= 2025">
+		<DefineConstants>$(DefineConstants);REVIT2025_OR_GREATER</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="$(RevitVersion) &gt;= 2026">
+		<DefineConstants>$(DefineConstants);REVIT2026_OR_GREATER</DefineConstants>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Reference Include="RevitAPI">
+			<HintPath>$(RevitPath)RevitAPI.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="RevitAPIUI">
+			<HintPath>$(RevitPath)RevitAPIUI.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+	</ItemGroup>
+
+</Project>

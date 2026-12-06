@@ -1,0 +1,30 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	  MEP Panel - host add-in that builds the "Kemet MEP" ribbon tab.
+	  Framework, Revit references, version, compile symbols and the copy-to-Revit step are shared by all projects
+	  and live in Directory.Build.props / Directory.Build.targets at the solution root.
+	-->
+	<PropertyGroup>
+		<AssemblyName>MEPPanel</AssemblyName>
+		<RootNamespace>MEPPanel</RootNamespace>
+	</PropertyGroup>
+
+	<!-- HttpClient (Licensing\ExpiryCheck) is not referenced by default on .NET Framework -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+		<Reference Include="System.Net.Http" />
+	</ItemGroup>
+
+	<!-- Ribbon icons: every Resources\*.png is embedded in the DLL (see Ribbon\IconProvider.cs).
+	     A missing PNG is not an error - the button gets a generated letter tile instead. -->
+	<ItemGroup>
+		<None Remove="Resources\*.png" />
+		<EmbeddedResource Include="Resources\*.png" LogicalName="MEPPanel.Resources.%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<!-- The only project with a manifest: copy MEPPanel.addin next to the DLL that DeployToRevit just copied. -->
+	<Target Name="DeployManifest" AfterTargets="DeployToRevit" Condition="'$(APPDATA)' != '' And '$(SkipDeploy)' != 'true'">
+		<Copy SourceFiles="$(ProjectDir)MEPPanel.addin" DestinationFolder="$(AddinDir)" ContinueOnError="true" />
+	</Target>
+
+</Project>

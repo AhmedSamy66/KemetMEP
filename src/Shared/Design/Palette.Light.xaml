@@ -1,0 +1,48 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      KEMET DESIGN SYSTEM - colour palette, LIGHT.
+      The ONLY place where colours are written. Windows and controls never contain a hex value, they use these keys:
+      {DynamicResource Brush.<Name>} (always DynamicResource, so the dark palette can replace the value at run time).
+      Palette.Dark.xaml must define exactly the same keys (tools/check keeps them in sync).
+    -->
+
+    <!-- surfaces -->
+    <SolidColorBrush x:Key="Brush.Window" Color="#F4F5F7"/>
+    <SolidColorBrush x:Key="Brush.Surface" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="#EEF0F3"/>
+    <SolidColorBrush x:Key="Brush.Field" Color="#FFFFFF"/>
+
+    <!-- lines -->
+    <SolidColorBrush x:Key="Brush.Border" Color="#DADDE3"/>
+    <SolidColorBrush x:Key="Brush.FieldBorder" Color="#848D9B"/>
+
+    <!-- text -->
+    <SolidColorBrush x:Key="Brush.Text" Color="#1F2328"/>
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#5B6472"/>
+    <SolidColorBrush x:Key="Brush.TextDisabled" Color="#9AA1AC"/>
+
+    <!-- accent (one accent colour for the whole product) -->
+    <SolidColorBrush x:Key="Brush.Accent" Color="#2563EB"/>
+    <SolidColorBrush x:Key="Brush.AccentHover" Color="#1D4FD8"/>
+    <SolidColorBrush x:Key="Brush.AccentPressed" Color="#1E40AF"/>
+    <SolidColorBrush x:Key="Brush.AccentSubtle" Color="#E3ECFD"/>
+    <SolidColorBrush x:Key="Brush.OnAccent" Color="#FFFFFF"/>
+
+    <!-- interaction -->
+    <SolidColorBrush x:Key="Brush.Hover" Color="#ECEEF2"/>
+    <SolidColorBrush x:Key="Brush.Pressed" Color="#E1E4EA"/>
+    <SolidColorBrush x:Key="Brush.Track" Color="#C5CAD3"/>
+    <SolidColorBrush x:Key="Brush.ScrollThumb" Color="#B4BAC4"/>
+
+    <!-- status -->
+    <SolidColorBrush x:Key="Brush.Success" Color="#137333"/>
+    <SolidColorBrush x:Key="Brush.SuccessSubtle" Color="#E7F6EC"/>
+    <SolidColorBrush x:Key="Brush.Warning" Color="#B45309"/>
+    <SolidColorBrush x:Key="Brush.WarningSubtle" Color="#FDF1E1"/>
+    <SolidColorBrush x:Key="Brush.Danger" Color="#C62828"/>
+    <SolidColorBrush x:Key="Brush.DangerHover" Color="#A81F1F"/>
+    <SolidColorBrush x:Key="Brush.DangerSubtle" Color="#FDEAEA"/>
+
+</ResourceDictionary>
