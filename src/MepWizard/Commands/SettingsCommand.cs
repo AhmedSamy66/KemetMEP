@@ -1,12 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Windows.Interop;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using Autodesk.Revit.UI.Selection;
-using MepWizard.Branch;
-using MepWizard.UI;
+using MepWizard.UI.ViewModels;
+using MepWizard.UI.Views;
 
 namespace MepWizard.Commands
 {
@@ -19,8 +16,8 @@ namespace MepWizard.Commands
             UIApplication uiapp = data.Application;
             try
             {
-                var window = new SettingsWindow(() => App.OnSettingsChanged(uiapp));
-                new WindowInteropHelper(window) { Owner = uiapp.MainWindowHandle };
+                var viewModel = new SettingsViewModel(() => App.OnSettingsChanged(uiapp));
+                var window = new SettingsWindow(viewModel, uiapp.MainWindowHandle);
                 window.ShowDialog();
                 return Result.Succeeded;
             }

@@ -1,0 +1,190 @@
+<Window x:Class="MepWizard.UI.Views.SettingsWindow"
+        x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:MepWizard.UI.ViewModels"
+        Title="MEP Wizard - Settings"
+        Width="840" Height="640" MinWidth="700" MinHeight="480"
+        Style="{DynamicResource Window.Kemet}">
+
+    <!-- Look and feel comes ONLY from the Kemet design system: no colours, fonts or styles of its own in this file.
+         The pages are data (SettingsViewModel.Pages); the templates below draw every kind of row the same way. -->
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/MepWizard;component/UI/Design/KemetTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- ======================================================== controls on the right of a row (picked by row type) -->
+            <DataTemplate DataType="{x:Type vm:NumberSettingViewModel}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Slider Width="170" Margin="0,0,12,0" VerticalAlignment="Center"
+                            Minimum="{Binding Minimum, Mode=OneTime}" Maximum="{Binding Maximum, Mode=OneTime}"
+                            SmallChange="{Binding Step, Mode=OneTime}" LargeChange="{Binding LargeStep, Mode=OneTime}"
+                            Value="{Binding SliderValue, Mode=TwoWay}"
+                            Visibility="{Binding SliderVisibility, Mode=OneTime}"/>
+                    <TextBox Width="76" HorizontalContentAlignment="Right"
+                             Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"/>
+                    <TextBlock Style="{DynamicResource Text.Muted}" Width="30" Margin="8,0,0,0" VerticalAlignment="Center"
+                               Text="{Binding Unit, Mode=OneTime}"/>
+                </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:ToggleSettingViewModel}">
+                <CheckBox Style="{DynamicResource CheckBox.Switch}" VerticalAlignment="Center" IsChecked="{Binding IsOn, Mode=TwoWay}"/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:ChoiceSettingViewModel}">
+                <ItemsControl ItemsSource="{Binding Options}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <RadioButton Style="{DynamicResource RadioButton.Segment}" Content="{Binding Value, Mode=OneTime}"
+                                         GroupName="{Binding GroupName, Mode=OneTime}" IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:ColorSettingViewModel}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- the swatch shows the user's own colour value, so it is bound to data, not to a design token -->
+                    <Border Width="26" Height="26" Margin="0,0,10,0" BorderThickness="1"
+                            CornerRadius="{DynamicResource Radius.Control}" BorderBrush="{DynamicResource Brush.FieldBorder}"
+                            Background="{Binding Swatch}"/>
+                    <TextBox Width="92" CharacterCasing="Upper" MaxLength="{Binding MaxLength, Mode=OneTime}"
+                             Text="{Binding Text, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"/>
+                </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:ActionSettingViewModel}">
+                <Button Style="{DynamicResource Button.Ghost}" Content="{Binding ButtonText, Mode=OneTime}" Command="{Binding Command}"/>
+            </DataTemplate>
+
+            <!-- information rows have no control -->
+            <DataTemplate DataType="{x:Type vm:TextSettingViewModel}"/>
+
+            <!-- ======================================================== page items -->
+            <DataTemplate DataType="{x:Type vm:SettingsCardViewModel}">
+                <StackPanel Margin="{DynamicResource Thickness.Row}">
+                    <TextBlock Style="{DynamicResource Text.Caption}" FontWeight="SemiBold" Margin="2,4,0,6"
+                               Text="{Binding Heading, Mode=OneTime}"/>
+                    <Border Style="{DynamicResource Card}">
+                        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+                            <!-- one row: separator, label + help (left), control picked by row type (right) -->
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <Separator Margin="0,12" Visibility="{Binding SeparatorVisibility}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                                                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Label, Mode=OneTime}"/>
+                                                <TextBlock Style="{DynamicResource Text.Help}" Margin="0,2,0,0" Text="{Binding Hint, Mode=OneTime}"
+                                                           Visibility="{Binding HintVisibility, Mode=OneTime}"/>
+                                            </StackPanel>
+                                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Content="{Binding}"
+                                                              IsEnabled="{Binding IsEnabled}"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                </StackPanel>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:SettingsHeadingViewModel}">
+                <TextBlock Style="{DynamicResource Text.Heading}" Margin="0,12,0,4" Text="{Binding Text, Mode=OneTime}"/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ============================================================ header -->
+        <Border Grid.Row="0" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="0,0,0,1" Padding="{DynamicResource Thickness.Header}">
+            <StackPanel>
+                <TextBlock Style="{DynamicResource Text.Title}" Text="MEP Wizard"/>
+                <TextBlock Style="{DynamicResource Text.Muted}" Margin="0,2,0,0" Text="Settings for the Branch and Gizmo tools"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ============================================================ navigation + content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <ListBox Grid.Column="0" Style="{DynamicResource ListBox.Nav}"
+                     ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage, Mode=TwoWay}" DisplayMemberPath="Title"/>
+
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- inline messages instead of message boxes -->
+                <StackPanel Grid.Row="0">
+                    <Border Style="{DynamicResource InfoBar.Info}" Margin="24,16,24,0"
+                            Visibility="{Binding InfoMessageVisibility}">
+                        <DockPanel LastChildFill="True">
+                            <Button DockPanel.Dock="Right" Style="{DynamicResource Button.Ghost}" Margin="{DynamicResource Thickness.ButtonGap}"
+                                    Content="Dismiss" Command="{Binding DismissMessageCommand}"/>
+                            <Button DockPanel.Dock="Right" Style="{DynamicResource Button.Ghost}" Margin="{DynamicResource Thickness.ButtonGap}"
+                                    Content="Undo" Command="{Binding UndoResetCommand}"
+                                    Visibility="{Binding UndoResetVisibility}"/>
+                            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message}"/>
+                        </DockPanel>
+                    </Border>
+                    <Border Style="{DynamicResource InfoBar.Danger}" Margin="24,16,24,0"
+                            Visibility="{Binding ErrorMessageVisibility}">
+                        <DockPanel LastChildFill="True">
+                            <Button DockPanel.Dock="Right" Style="{DynamicResource Button.Ghost}" Margin="{DynamicResource Thickness.ButtonGap}"
+                                    Content="Dismiss" Command="{Binding DismissMessageCommand}"/>
+                            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Message}"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+
+                <ScrollViewer x:Name="PageScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="{DynamicResource Thickness.Page}">
+                    <StackPanel>
+                        <TextBlock Style="{DynamicResource Text.Title}" Text="{Binding SelectedPage.Title}"/>
+                        <TextBlock Style="{DynamicResource Text.Muted}" Margin="0,2,0,16" TextWrapping="Wrap"
+                                   Text="{Binding SelectedPage.Subtitle}"/>
+                        <ItemsControl ItemsSource="{Binding SelectedPage.Items}" Focusable="False"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- ============================================================ footer -->
+        <Border Grid.Row="2" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
+                BorderThickness="0,1,0,0" Padding="{DynamicResource Thickness.Footer}">
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Left" Style="{DynamicResource Button.Ghost}" Content="Reset to defaults"
+                        Command="{Binding ResetCommand}"/>
+                <Button DockPanel.Dock="Right" Style="{DynamicResource Button.Primary}" Margin="{DynamicResource Thickness.ButtonGap}"
+                        Content="OK" IsDefault="True" Command="{Binding OkCommand}"/>
+                <Button DockPanel.Dock="Right" Margin="{DynamicResource Thickness.ButtonGap}" Content="Apply"
+                        Command="{Binding ApplyCommand}"/>
+                <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
