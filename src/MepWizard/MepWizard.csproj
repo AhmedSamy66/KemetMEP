@@ -11,4 +11,10 @@
 		<UseKemetDesign>true</UseKemetDesign>
 	</PropertyGroup>
 
+	<!-- Ribbon icons (16 and 32 px): every Resources\*.png is embedded in the DLL (see UI\RibbonIcons.cs). -->
+	<ItemGroup>
+		<None Remove="Resources\*.png" />
+		<EmbeddedResource Include="Resources\*.png" LogicalName="MepWizard.Resources.%(Filename)%(Extension)" />
+	</ItemGroup>
+
 </Project>

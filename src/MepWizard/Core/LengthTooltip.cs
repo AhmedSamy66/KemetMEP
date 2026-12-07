@@ -6,7 +6,11 @@ using System.Windows.Media;
 
 namespace MepWizard.Core
 {
-    /// <summary>Small click-through, non-activating window next to the cursor that shows the current length.</summary>
+    /// <summary>
+    /// Small click-through, non-activating window next to the cursor that shows the current length.
+    /// Deliberate exception to the Kemet design system: this is an overlay on the Revit view, so its colours follow the view
+    /// background (light / dark), not the window theme.
+    /// </summary>
     internal sealed class LengthTooltip
     {
         public static readonly LengthTooltip Instance = new LengthTooltip();

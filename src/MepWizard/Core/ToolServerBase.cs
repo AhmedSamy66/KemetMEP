@@ -60,6 +60,12 @@ namespace MepWizard.Core
             catch (Exception ex) { Debug.WriteLine("[MepWizard] RenderScene (" + ServerName + "): " + ex); }
         }
 
+        /// <summary>Releases the last frame's buffers (call from OnShutdown after the server was removed).</summary>
+        public void ReleaseBuffers()
+        {
+            if (_previous != null) { _previous.Dispose(); _previous = null; }
+        }
+
         /// <summary>Minimal bounding box used when there is nothing to draw.</summary>
         protected static Outline EmptyBox()
         {

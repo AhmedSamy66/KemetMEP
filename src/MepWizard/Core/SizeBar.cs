@@ -16,6 +16,8 @@ namespace MepWizard.Core
     /// and press Enter (the nearest size is selected). The bar never takes the focus from Revit (non-activating window):
     /// typing is collected by the keyboard hook (<see cref="Feed"/>), and + / -, Tab (next value) and the mouse wheel over a
     /// drop-down work too. The colours come from Settings (Theme.Bar*).
+    /// Deliberate exception to the Kemet design system: this is an overlay on the Revit view, so its colours follow the view
+    /// background (light / dark, user-editable in Settings > Appearance), not the window theme.
     /// </summary>
     internal sealed class SizeBar
     {

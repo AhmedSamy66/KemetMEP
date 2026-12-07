@@ -55,6 +55,10 @@ namespace MepWizard
             }
             catch (Exception ex)
             {
+                // undo whatever was already started, so a half-started add-in leaves no hook, server or event behind
+                try { StopAll(app); }
+                catch (Exception cleanupEx) { System.Diagnostics.Debug.WriteLine("[MepWizard] Startup cleanup: " + cleanupEx); }
+
                 TaskDialog.Show("MEP Wizard", "Startup failed:\n" + ex);
                 return Result.Failed;
             }
@@ -62,11 +66,18 @@ namespace MepWizard
 
         public Result OnShutdown(UIControlledApplication app)
         {
+            StopAll(app);
+            return Result.Succeeded;
+        }
+
+        /// <summary>Reverse order of OnStartup. Safe after a partial startup: every step ignores what was never started.</summary>
+        private void StopAll(UIControlledApplication app)
+        {
             app.SelectionChanged -= OnSelectionChanged;
             app.Idling -= OnIdling;
             InteractionEngine.Shutdown();
             UnregisterServers(_servers);
-            return Result.Succeeded;
+            _servers = null;
         }
 
         // ------------------------------------------------------------ events
@@ -108,17 +119,29 @@ namespace MepWizard
             service.SetActiveServers(active);
         }
 
+        /// <summary>Never throws (Revit may already be closing). Each server is removed on its own, so one failure does not keep the others.</summary>
         private static void UnregisterServers(ToolServerBase[] servers)
         {
             if (servers == null) return;
+
+            MultiServerService service = null;
             try
             {
-                var service = ExternalServiceRegistry.GetService(ExternalServices.BuiltInExternalServices.DirectContext3DService)
-                              as MultiServerService;
-                if (service == null) return;
-                foreach (ToolServerBase s in servers) service.RemoveServer(s.GetServerId());
+                service = ExternalServiceRegistry.GetService(ExternalServices.BuiltInExternalServices.DirectContext3DService)
+                          as MultiServerService;
             }
-            catch { /* Revit is closing */ }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[MepWizard] DirectContext3D service: " + ex.Message); }
+
+            foreach (ToolServerBase s in servers)
+            {
+                if (s == null) continue;
+                try
+                {
+                    if (service != null && service.IsRegisteredServerId(s.GetServerId())) service.RemoveServer(s.GetServerId());
+                }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[MepWizard] RemoveServer: " + ex.Message); }
+                s.ReleaseBuffers();
+            }
         }
 
         // ------------------------------------------------------------ ribbon

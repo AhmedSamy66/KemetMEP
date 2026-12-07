@@ -67,25 +67,31 @@ Source: "..\src\MEPPanel\MEPPanel.addin"; DestDir: "{userappdata}\Autodesk\Revit
 [InstallDelete]
 ; Leftovers of earlier layouts. MepWizard used to ship its own manifest (a leftover MepWizard.addin would start it twice) and the
 ; DLLs used to sit directly next to the manifest instead of in the MEPPanel folder.
+; The MEPPanel folder is emptied of DLLs before the new ones are copied, so an add-in that was dropped from the solution does
+; not stay installed (and started) from an older setup. Settings files live elsewhere and are not touched.
 #ifdef Has2023
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2023\MepWizard.addin"; Components: r2023
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2023\MepWizard.dll"; Components: r2023
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2023\MEPPanel.dll"; Components: r2023
+Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2023\MEPPanel\*.dll"; Components: r2023
 #endif
 #ifdef Has2024
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2024\MepWizard.addin"; Components: r2024
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2024\MepWizard.dll"; Components: r2024
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2024\MEPPanel.dll"; Components: r2024
+Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2024\MEPPanel\*.dll"; Components: r2024
 #endif
 #ifdef Has2025
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2025\MepWizard.addin"; Components: r2025
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2025\MepWizard.dll"; Components: r2025
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2025\MEPPanel.dll"; Components: r2025
+Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2025\MEPPanel\*.dll"; Components: r2025
 #endif
 #ifdef Has2026
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2026\MepWizard.addin"; Components: r2026
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2026\MepWizard.dll"; Components: r2026
 Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2026\MEPPanel.dll"; Components: r2026
+Type: files; Name: "{userappdata}\Autodesk\Revit\Addins\2026\MEPPanel\*.dll"; Components: r2026
 #endif
 
 [UninstallDelete]

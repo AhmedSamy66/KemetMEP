@@ -48,6 +48,10 @@ namespace SprinklersCounter
             }
             catch (Exception ex)
             {
+                // undo whatever was already started, so a half-started module leaves no hook, server or event behind
+                try { StopAll(application); }
+                catch (Exception cleanupEx) { System.Diagnostics.Debug.WriteLine("[Dc3D] Startup cleanup: " + cleanupEx); }
+
                 TaskDialog.Show("Sprinklers counter", "Startup failed:\n" + ex);
                 return Result.Failed;
             }
@@ -55,13 +59,22 @@ namespace SprinklersCounter
 
         public Result OnShutdown(UIControlledApplication application)
         {
-            // reverse order of startup: stop the events, then hooks and windows, then remove the server
+            StopAll(application);
+            return Result.Succeeded;
+        }
+
+        /// <summary>
+        /// Reverse order of startup: stop the events, then hooks and windows, then remove the server.
+        /// Safe after a partial startup: every step ignores what was never started.
+        /// </summary>
+        private void StopAll(UIControlledApplication application)
+        {
             application.Idling -= OnIdling;
             Dc3DEngine.Shutdown();
             Dc3DRegistry.Unregister(_server);
+            _server = null;
             SprinklerCountWindowService.Close();
             ExternalRequestHandler.Instance.Shutdown();
-            return Result.Succeeded;
         }
 
         private static void OnIdling(object sender, IdlingEventArgs e)

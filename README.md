@@ -6,7 +6,7 @@ One solution, one installer for the whole **Kemet MEP** ribbon tab.
 KemetMEP/
   KemetMEP.slnx
   Directory.Build.props      settings shared by every project (Revit versions, frameworks, references, version)
-  Directory.Build.targets    copies each built DLL to %APPDATA%\Autodesk\Revit\Addins\<version>
+  Directory.Build.targets    copies each built DLL to %APPDATA%\Autodesk\Revit\Addins\<version>\MEPPanel
   build-installer.ps1        builds everything for every Revit version and creates the setup
   installer\KemetMEP.iss        Inno Setup script (do not run by hand)
   src\
@@ -19,8 +19,9 @@ KemetMEP/
 ## Everyday development
 
 Open `KemetMEP.slnx`. Pick the configuration: `Debug`/`Release` = Revit 2026, `Debug2024`/`Release2024` = Revit 2024
-(or `dotnet build -p:RevitVersion=2025`). Every successful build copies the DLL (and for the host the `.addin`) to
-`%APPDATA%\Autodesk\Revit\Addins\<version>`. Close Revit first, otherwise the copy only warns because the DLL is locked.
+(or `dotnet build -p:RevitVersion=2025`). Every successful build copies the DLL to
+`%APPDATA%\Autodesk\Revit\Addins\<version>\MEPPanel\` and, for the host, `MEPPanel.addin` to `...\Addins\<version>\`.
+Close Revit first, otherwise the copy only warns because the DLL is locked.
 
 ## Add a new add-in
 
@@ -28,7 +29,13 @@ Open `KemetMEP.slnx`. Pick the configuration: `Debug`/`Release` = Revit 2026, `D
    scaffold script). The csproj only needs `AssemblyName` and `RootNamespace`, everything else comes from `Directory.Build.props`.
 2. Register it: `dotnet sln add src\<AddinName>\<AddinName>.csproj --solution-folder src`
    (for a `.slnx` this command needs .NET SDK 9.0.200 or newer; with an older SDK add the project in Visual Studio instead)
-3. Add its button to `src\MEPPanel\Ribbon\ButtonCatalog.cs` (one line) and, optionally, its icon to `src\MEPPanel\Resources`.
+3. Hook it into the host - pick the kind:
+   - **On-demand command** (`IExternalCommand` only): one line in `src\MEPPanel\Ribbon\ButtonCatalog.cs` and, optionally,
+     its icon in `src\MEPPanel\Resources`.
+   - **Start-with-Revit tool** (it has an `IExternalApplication`: events, `Idling`, DirectContext3D servers, own buttons):
+     one line in `src\MEPPanel\Modules\StartupModuleCatalog.cs`. The host starts it and hands it a ribbon panel through
+     `SetRibbonPanel`; the add-in never names a tab or panel itself (examples: `MepWizard`, `SprinklersCounter`).
+   No add-in except the host has a `.addin` file.
 
 ## Build the installer
 
@@ -38,6 +45,22 @@ Open `KemetMEP.slnx`. Pick the configuration: `Debug`/`Release` = Revit 2026, `D
 .\build-installer.ps1 -NoInstaller          # only .\dist\<version>\
 ```
 Needs the .NET SDK 8 and Inno Setup 6. Result: `installer\output\KemetMEP-Setup-<version>.exe`. Per-user install, no admin
-rights: for every Revit version the user ticks, all DLLs and the manifest go to `%APPDATA%\Autodesk\Revit\Addins\<version>`.
+rights: for every Revit version the user ticks, `MEPPanel.addin` goes to `%APPDATA%\Autodesk\Revit\Addins\<version>\` and
+all DLLs to the folder next to it, `...\<version>\MEPPanel\` (old DLLs in that folder are removed first, so an add-in that
+was dropped from the solution does not stay installed).
 The version of the setup is `<Version>` in `Directory.Build.props`. Keep the `AppId` in the `.iss` forever: it is what lets a
 new setup upgrade the old one. If one project fails to build the script stops, so a broken add-in never ends up in a setup.
+
+## Where the add-ins keep their settings
+
+These locations are part of the user's data: do not move or rename them (users would lose their settings). The setup does
+not remove them on uninstall (only the log).
+
+| File | Written by |
+|---|---|
+| `%LOCALAPPDATA%\MEPPanel\theme.txt` | every window (Kemet design system): Auto / Light / Dark, shared by the whole tab |
+| `%LOCALAPPDATA%\MEPPanel\MEPPanel.log` | the host (removed by the uninstaller) |
+| `%LOCALAPPDATA%\MEPPanel\FillParameters.settings` | FillParameters |
+| `%APPDATA%\MepWizard\settings.xml` | MEP Wizard (older location, kept so existing settings survive) |
+
+A new add-in that needs a settings file puts it in `%LOCALAPPDATA%\MEPPanel\<AddinName>.settings`.

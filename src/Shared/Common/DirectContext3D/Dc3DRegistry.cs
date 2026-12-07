@@ -23,23 +23,34 @@ namespace Kemet.Dc3D
             service.SetActiveServers(active);
         }
 
-        /// <summary>Call from OnShutdown. Never throws (Revit may already be closing).</summary>
+        /// <summary>
+        /// Call from OnShutdown (and after a failed OnStartup). Never throws (Revit may already be closing).
+        /// Each server is removed on its own, so one failure does not keep the others; buffers are always released.
+        /// </summary>
         public static void Unregister(params IDirectContext3DServer[] servers)
         {
             if (servers == null) return;
+
+            MultiServerService service = null;
             try
             {
-                var service = ExternalServiceRegistry.GetService(ExternalServices.BuiltInExternalServices.DirectContext3DService)
-                              as MultiServerService;
-                if (service == null) return;
-                foreach (IDirectContext3DServer s in servers)
-                {
-                    if (s != null) service.RemoveServer(s.GetServerId());
-                    Dc3DServerBase b = s as Dc3DServerBase;
-                    if (b != null) b.ReleaseBuffers();
-                }
+                service = ExternalServiceRegistry.GetService(ExternalServices.BuiltInExternalServices.DirectContext3DService)
+                          as MultiServerService;
             }
-            catch { /* Revit is closing */ }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[Dc3D] DirectContext3D service: " + ex.Message); }
+
+            foreach (IDirectContext3DServer s in servers)
+            {
+                if (s == null) continue;
+                try
+                {
+                    if (service != null && service.IsRegisteredServerId(s.GetServerId())) service.RemoveServer(s.GetServerId());
+                }
+                catch (Exception ex) { System.Diagnostics.Debug.WriteLine("[Dc3D] RemoveServer: " + ex.Message); }
+
+                Dc3DServerBase b = s as Dc3DServerBase;
+                if (b != null) b.ReleaseBuffers();
+            }
         }
     }
 }
