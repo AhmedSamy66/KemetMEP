@@ -37,6 +37,15 @@ Close Revit first, otherwise the copy only warns because the DLL is locked.
      `SetRibbonPanel`; the add-in never names a tab or panel itself (examples: `MepWizard`, `SprinklersCounter`).
    No add-in except the host has a `.addin` file.
 
+## DirectContext3D (drawing in the view)
+
+The shared engine is `src\Shared\Common\DirectContext3D` (namespace `Kemet.Dc3D`), linked as source into the add-ins that
+draw in the view (for example `SprinklersCounter`). New tools use it.
+`MepWizard` keeps its own, older engine in `src\MepWizard\Core` on purpose: moving it onto the shared one would touch a
+proven tool for little gain. Linking the same source does not make two add-ins share one engine anyway - each DLL gets its own
+copy, with its own mouse hook. If testing in Revit ever shows two tools fighting over the mouse, the fix is a small
+cross-DLL arbiter added to both engines, not a merge.
+
 ## Build the installer
 
 ```

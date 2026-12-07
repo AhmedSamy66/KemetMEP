@@ -6,57 +6,6 @@ using Autodesk.Revit.UI;
 
 namespace Kemet.Dc3D
 {
-    internal enum InputKind { Char, Back, Confirm, Cancel, Tab }
-
-    internal struct InputEvt
-    {
-        public InputKind Kind;
-        public char Ch;
-    }
-
-    /// <summary>
-    /// What the mouse is over / what was clicked. The base wraps a <see cref="ScreenShape"/>; a tool that needs more
-    /// (a handle, a direction, a slope...) derives its own hit type and overrides <see cref="IsSameAs"/>.
-    /// </summary>
-    internal class Dc3DHit
-    {
-        public readonly ScreenShape Shape;
-        public Dc3DHit(ScreenShape shape) { Shape = shape; }
-
-        /// <summary>True when both hits are the same shape (hover change detection: a redraw is requested only when it changes).</summary>
-        public virtual bool IsSameAs(Dc3DHit other) { return other != null && other.Shape == Shape; }
-
-        /// <summary>Optional first line of the cursor tooltip while a session runs, or null.</summary>
-        public virtual string Note { get { return null; } }
-    }
-
-    /// <summary>
-    /// A modal "preview while the mouse moves" interaction that starts after a click (choose a length, drag a handle, place
-    /// a point...). While a session runs the engine routes keys and clicks to it: left click / Enter = confirm,
-    /// right click / Esc = cancel, digits / Backspace = <see cref="OnInput"/>.
-    /// </summary>
-    internal interface IDc3DSession
-    {
-        /// <summary>Runs every idle. Returns true when the preview changed (the engine then redraws the view).</summary>
-        bool Update(UIDocument uidoc, CameraSnapshot cam, double mx, double my, double w, double h, bool cursorInView);
-
-        /// <summary>A typed character or Backspace (Confirm / Cancel are handled by the engine).</summary>
-        void OnInput(InputEvt e);
-
-        /// <summary>Big line of the cursor tooltip (for example "850 mm"), or null for no tooltip.</summary>
-        string TooltipMain { get; }
-
-        /// <summary>Small lines under it (hints, snap description), or null.</summary>
-        string TooltipSub { get; }
-    }
-
-    /// <summary>Counts skipped frames so a camera that never becomes consistent is accepted after a few retries.</summary>
-    internal sealed class RenderGuard
-    {
-        public int RenderCount, RetryCount;
-        public void Reset() { RenderCount = 0; RetryCount = 0; }
-    }
-
     /// <summary>
     /// Everything an interactive DirectContext3D tool needs besides drawing: hover / click / typed-input state, an optional
     /// modal session, document-change and Idling hooks. A concrete tool supplies "is there anything to show", "what is under
@@ -227,31 +176,6 @@ namespace Kemet.Dc3D
             if (Guard.RetryCount >= Dc3DOptions.MaxRenderRetries) return;
             Guard.RetryCount++;
             NeedsRefresh = true;
-        }
-    }
-
-    /// <summary>The camera / consistency part of a render, shared by tools and tool-less servers.</summary>
-    internal static class Dc3DRender
-    {
-        public static CameraSnapshot Begin(View view, RenderGuard guard, Action requestRefresh)
-        {
-            bool consistent;
-            CameraSnapshot cam = ViewCameras.Capture(view, out consistent);
-            guard.RenderCount++;
-
-            if (!consistent && guard.RetryCount < Dc3DOptions.MaxRenderRetries)
-            {
-                guard.RetryCount++;
-                requestRefresh();
-                if (guard.RenderCount <= 8)
-                    Debug.WriteLine(string.Format(
-                        "[Dc3D] render #{0} view={1} SKIPPED (camera aspect {2:F3} != viewport aspect {3:F3})",
-                        guard.RenderCount, view.Id, cam.HExtent / cam.VExtent, cam.ViewportW / cam.ViewportH));
-                return null;
-            }
-
-            ViewCameras.Set(cam);
-            return cam;
         }
     }
 }
