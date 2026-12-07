@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Autodesk.Revit.DB;
@@ -66,8 +66,7 @@ namespace MepWizard.Branch
                                     message = "The branch was created with the pipe's own size, because Revit could not apply " +
                                               "the chosen size:\n" + sizeErr;
                             }
-                            t.Commit();
-                            return np.Id;
+                            return MepElements.TryCommit(t, ref message) ? np.Id : null;
                         }
 
                         // failed: continue the normal way (works up to 1 deg from perpendicular) with the chosen size from the
@@ -114,8 +113,7 @@ namespace MepWizard.Branch
                         message = "The " + kind + " was created but the connection failed:\n" + fitErr +
                                   (angledErr != null ? "\n\nAngled tee (Connector.Angle):\n" + angledErr : "");
 
-                    t.Commit();
-                    return np.Id;
+                    return MepElements.TryCommit(t, ref message) ? np.Id : null;
                 }
             }
             catch (Exception ex)

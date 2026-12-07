@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Autodesk.Revit.DB;
 using MepWizard.Config;
 using MepWizard.Core;
@@ -74,8 +74,7 @@ namespace MepWizard.Gizmo
                         }
                     }
 
-                    t.Commit();
-                    return np.Id;
+                    return MepElements.TryCommit(t, ref message) ? np.Id : null;
                 }
             }
             catch (Exception ex)

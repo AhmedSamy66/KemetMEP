@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Autodesk.Revit.DB;
@@ -64,7 +64,8 @@ namespace SprinklersCounter.Services
                 DescribePipe(startPipe),
                 sprinklers.Select(sprinkler => sprinkler.Id).ToList(),
                 GroupByType(sprinklers),
-                networkElementCount);
+                networkElementCount,
+                DocumentIdentity.Of(startPipe.Document));
         }
 
         private static IList<SprinklerTypeCount> GroupByType(IEnumerable<FamilyInstance> sprinklers)

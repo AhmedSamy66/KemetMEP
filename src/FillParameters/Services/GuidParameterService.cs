@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using FillParameters.Helpers;
 using FillParameters.Models;
 
 namespace FillParameters.Services
@@ -47,7 +48,7 @@ namespace FillParameters.Services
                     }
                 }
 
-                transaction.Commit();
+                transaction.Commit().ThrowIfNotCommitted();
             }
 
             return report;

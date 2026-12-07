@@ -84,6 +84,19 @@ namespace MepWizard.Core
             return np;
         }
 
+        /// <summary>
+        /// Commits the transaction and checks the result: Commit() reports a failure through its return value (Revit can roll the
+        /// change back when it cannot resolve an error), not through an exception. False = nothing was created; the reason is put in
+        /// <paramref name="message"/> (in front of any message that was already there).
+        /// </summary>
+        public static bool TryCommit(Transaction transaction, ref string message)
+        {
+            if (transaction.Commit() == TransactionStatus.Committed) return true;
+
+            message = "Revit rolled the change back, so nothing was created." + (message == null ? "" : "\n\n" + message);
+            return false;
+        }
+
         /// <summary>Sets the given size parameters on an element (the ones it does not have are skipped).</summary>
         public static void ApplySizes(MEPCurve curve, List<KeyValuePair<BuiltInParameter, double>> sizes)
         {

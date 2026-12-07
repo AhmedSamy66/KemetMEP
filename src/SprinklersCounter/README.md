@@ -20,6 +20,12 @@ The result window is **modeless**: Revit stays fully usable while it is open. It
 starts a new pipe pick, and the next count replaces the result in the same window. If you click the ribbon button while the window is open,
 the button only brings the window to the front (it does not start a new pick).
 
+## What is counted
+* Only sprinklers that are **connected** to the pipe network: a sprinkler placed near a pipe without a connection is not found.
+* The walk goes through pipes, flexible pipes, placeholder pipes, fittings and accessories (valves...). Equipment and any other element end the walk.
+* In a looped network everything reachable beyond the clicked end is counted, including what lies on the other side of the loop.
+* "Select sprinklers" works only in the project where the count was made (in another project it shows a message).
+
 ## First run in Revit (not compiled, not run - please test in this order and send back what fails, with the [Dc3D] debug lines)
 1. Revit starts without an error dialog; the Kemet MEP tab has the "Sprinklers Counter" panel.
 2. Click the button, pick a pipe: the two arrows appear in a plan AND in a 3D view.

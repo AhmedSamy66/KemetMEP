@@ -26,6 +26,8 @@ namespace SprinklersCounter.Services
         /// <summary>Throws OperationCanceledException when the user presses Esc, UserMessageException when the user must fix something.</summary>
         public void PickPipeAndShowArrows(UIDocument uiDocument)
         {
+            if (uiDocument == null) throw new UserMessageException("Open a project first.");
+
             View view = uiDocument.Document.ActiveView;
             EnsureViewCanShowArrows(view);
 
@@ -73,7 +75,15 @@ namespace SprinklersCounter.Services
         /// <summary>The window's "Select sprinklers": runs in a Revit API context (posted by the window).</summary>
         private static void SelectSprinklers(UIDocument uiDocument, SprinklerCountResult result)
         {
-            // the user may have closed the document or changed it since the count: select only what still exists
+            if (uiDocument == null) throw new UserMessageException("Open a project first.");
+
+            // ElementIds repeat from one project to another: never select by id in a project other than the one that was counted
+            if (DocumentIdentity.Of(uiDocument.Document) != result.DocumentKey)
+            {
+                throw new UserMessageException("These sprinklers were counted in another project. Make that project active again, or count again here.");
+            }
+
+            // the user may have changed the document since the count: select only what still exists
             var existing = new List<ElementId>();
             foreach (ElementId id in result.SprinklerIds)
             {

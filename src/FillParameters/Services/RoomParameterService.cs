@@ -71,7 +71,7 @@ namespace FillParameters.Services
                     }
                 }
 
-                transaction.Commit();
+                transaction.Commit().ThrowIfNotCommitted();
             }
 
             return report;
@@ -119,7 +119,7 @@ namespace FillParameters.Services
 
                 if (report.ElementsUpdated > 0)
                 {
-                    group.Assimilate();
+                    group.Assimilate().ThrowIfNotCommitted();
                 }
                 else
                 {
@@ -132,6 +132,8 @@ namespace FillParameters.Services
 
         private static void FillBatch(Document document, IList<Element> elements, Room room, RoomFillOptions options, FillReport report)
         {
+            int updated = 0;
+
             using (var transaction = new Transaction(document, TransactionName))
             {
                 transaction.Start();
@@ -147,13 +149,16 @@ namespace FillParameters.Services
 
                     if (TryWriteRoomValues(room, nameParameter, numberParameter, report))
                     {
-                        report.ElementsUpdated++;
-                        report.ValuesWritten += 2;
+                        updated++;
                     }
                 }
 
-                transaction.Commit();
+                transaction.Commit().ThrowIfNotCommitted();
             }
+
+            // counted only after Revit really kept the change (a failed batch is rolled back and must not be reported as updated)
+            report.ElementsUpdated += updated;
+            report.ValuesWritten += updated * 2;
         }
 
         private static Room PickRoomFromLink(UIDocument uiDocument)

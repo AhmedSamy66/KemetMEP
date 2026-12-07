@@ -67,7 +67,7 @@ namespace FillParameters.Services
                     }
                 }
 
-                transaction.Commit();
+                transaction.Commit().ThrowIfNotCommitted();
             }
 
             int unusedRows = rowsByKey.Count - matchedKeys.Count;
