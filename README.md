@@ -11,7 +11,9 @@ KemetMEP/
   installer\KemetMEP.iss        Inno Setup script (do not run by hand)
   src\
     MEPPanel\                host add-in: ribbon tab + the only .addin manifest
+    Shared\                  Kemet design system (Design, UI, Mvvm) + shared source (Common\DirectContext3D), linked into the add-ins
     <AddinName>\             one folder per stand-alone add-in (DLL only)
+  docs\                     user guides (for example the MEP Wizard illustrated guide)
 ```
 
 ## Everyday development
@@ -24,7 +26,8 @@ Open `KemetMEP.slnx`. Pick the configuration: `Debug`/`Release` = Revit 2026, `D
 
 1. Create the project in `src\<AddinName>` (Visual Studio: Add > New Project, location = the `src` folder; or run the skill's
    scaffold script). The csproj only needs `AssemblyName` and `RootNamespace`, everything else comes from `Directory.Build.props`.
-2. Register it: `dotnet slnx add src\<AddinName>\<AddinName>.csproj --solution-folder src`
+2. Register it: `dotnet sln add src\<AddinName>\<AddinName>.csproj --solution-folder src`
+   (for a `.slnx` this command needs .NET SDK 9.0.200 or newer; with an older SDK add the project in Visual Studio instead)
 3. Add its button to `src\MEPPanel\Ribbon\ButtonCatalog.cs` (one line) and, optionally, its icon to `src\MEPPanel\Resources`.
 
 ## Build the installer

@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using Kemet.Dc3D;
 using SprinklersCounter.Dc3D;
+using SprinklersCounter.Handlers;
 using SprinklersCounter.Helpers;
 using SprinklersCounter.Models;
 
@@ -13,7 +14,7 @@ namespace SprinklersCounter.Services
     /// The user flow around the direction arrows:
     /// <see cref="PickPipeAndShowArrows"/> (ribbon button, and "Count another") picks a pipe and hands the arrows to the DirectContext3D tool;
     /// <see cref="HandleArrowClick"/> (the tool calls it when an arrow is clicked) counts and shows the result in the modeless window,
-    /// whose buttons post their Revit work back through <see cref="ExternalRequestService"/>.
+    /// whose buttons post their Revit work back through <see cref="ExternalRequestHandler"/>.
     /// </summary>
     internal sealed class SprinklerCountWorkflowService
     {
@@ -65,8 +66,8 @@ namespace SprinklersCounter.Services
             SprinklerCountWindowService.ShowResult(
                 result,
                 uiDocument.Application.MainWindowHandle,
-                () => ExternalRequestService.Instance.Post(application => SelectSprinklers(application.ActiveUIDocument, result)),
-                () => ExternalRequestService.Instance.Post(application => PickPipeAndShowArrows(application.ActiveUIDocument)));
+                () => ExternalRequestHandler.Instance.Post(application => SelectSprinklers(application.ActiveUIDocument, result)),
+                () => ExternalRequestHandler.Instance.Post(application => PickPipeAndShowArrows(application.ActiveUIDocument)));
         }
 
         /// <summary>The window's "Select sprinklers": runs in a Revit API context (posted by the window).</summary>

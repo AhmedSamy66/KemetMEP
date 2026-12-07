@@ -1,6 +1,6 @@
 ﻿# Fill Parameters
 
-Stand-alone Revit add-in (DLL only, no .addin). Started from the "Kemet MEP" ribbon (MEP Panel host), button `Btn27`.
+Stand-alone Revit add-in (DLL only, no .addin). Started from the "Kemet MEP" ribbon (MEP Panel host), button `Btn70` (panel Modify).
 Replaces the old **GetRooms** add-in. Window with three tabs:
 
 * **Rooms** - copies room name / room number from the architectural link into two text parameters of the picked elements
@@ -11,9 +11,12 @@ Replaces the old **GetRooms** add-in. Window with three tabs:
   Comma / semicolon / tab separated, UTF-8 / UTF-16 / ANSI. Numbers are read in the units the project displays.
   See `Samples/FillParameters-sample.csv`.
 
-## Host change (src/MEPPanel/Ribbon/ButtonCatalog.cs) - replace the `Btn27` line with:
+## Host (src/MEPPanel/Ribbon/ButtonCatalog.cs)
 
-    Cmd("Btn27", PanelId.Modify, "Fill\nParameters", "FillParameters", "FillParameters.Commands.FillParametersCommand", "transfer.png"),
+The button is already registered there (same line, `Btn70`, panel Modify):
 
-Then delete the old `GetRooms.dll` from `%APPDATA%\Autodesk\Revit\Addins\<version>\MEPPanel` and redeploy MEPPanel.dll + FillParameters.dll together.
+    Cmd("Btn70", PanelId.Modify, "Fill\nParameters", "FillParameters", "FillParameters.Commands.FillParametersCommand", "transfer.png"),
+
+If an old `GetRooms.dll` is still installed in `%APPDATA%\Autodesk\Revit\Addins\<version>\MEPPanel`, delete it
+(redeploy MEPPanel.dll + FillParameters.dll together).
 Remembered values: `%LOCALAPPDATA%\MEPPanel\FillParameters.settings`.

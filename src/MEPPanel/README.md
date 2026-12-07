@@ -25,10 +25,10 @@ Build, installer and the shared settings: see the README at the solution root.
 
 For every line in `ButtonCatalog.cs` the first existing file wins:
 
-1. `%APPDATA%\Autodesk\Revit\Addins\<version>\<Name>.dll`  (where the stand-alone add-ins live)
-2. the folder of `MEPPanel.dll` (the same folder in a normal install)
+1. the folder of `MEPPanel.dll` (in a normal install this is `%APPDATA%\Autodesk\Revit\Addins\<version>\MEPPanel`, where every DLL lives)
+2. `%APPDATA%\Autodesk\Revit\Addins\<version>\MEPPanel` (only differs from 1 when `MEPPanel.dll` runs from somewhere else)
 
-`C:\ProgramData\...` is no longer used.
+`MEPPanel.addin` sits one level up, in `%APPDATA%\Autodesk\Revit\Addins\<version>`. `C:\ProgramData\...` is no longer used.
 
 If the DLL is not found anywhere the button is simply not shown (and the log says so).
 
@@ -37,14 +37,29 @@ If the DLL is not found anywhere the button is simply not shown (and the log say
 Add one line to `Ribbon\ButtonCatalog.cs` in the right panel, e.g.
 
 ```csharp
-Cmd("Btn33", PanelId.Modify, "My\nTool", "MyTool", "MyTool.Commands.MyToolCommand", "mytool.png"),
+Cmd("Btn76", PanelId.Modify, "My\nTool", "MyTool", "MyTool.Commands.MyToolCommand", "mytool.png"),
 ```
-(`Btn33` = new unique id, caption, DLL name without `.dll`, full command class name, icon file in `Resources\`),
-then rebuild. Never rename an existing `BtnNN`: Revit keyboard shortcuts and the Quick Access Toolbar are saved by that id.
+(`Btn76` = new unique id, caption, DLL name without `.dll`, full command class name, icon file in `Resources\`),
+then rebuild.
+
+**Button ids are numbered per panel** - take the next free number inside the range of the panel the button goes to:
+
+| Panel | Ids |
+|---|---|
+| Find | `Btn01` - `Btn19` |
+| Create | `Btn20` - `Btn39` |
+| Calculate | `Btn40` - `Btn59` |
+| Modify | `Btn60` - `Btn79` |
+
+Never renumber an existing button: Revit keyboard shortcuts and the Quick Access Toolbar are saved by that id.
 
 ## What changed compared with the old version
 
-* Same tab, panels, button ids, captions, order, icons, DLLs and classes (checked line by line against the old `Plugin.cs`).
+* Same tab, panels, captions, order, icons and classes as the old `Plugin.cs`. Two deliberate differences: *Get Room Parameters*
+  (`GetRooms`) is now *Fill Parameters* (`FillParameters.Commands.FillParametersCommand`), and *Hangers* points to `SupportPlacing.dll` instead of `SupportPlacingN.dll`.
+* Button ids were renumbered once, on purpose, so that every panel has its own range (table above; the old ids were `Btn1` - `Btn32`).
+  Shortcuts / Quick Access Toolbar entries saved under an old id no longer apply, and an old add-in DLL that finds one of the buttons by its id
+  must use the new id (for example *End Edit* of AutomateTaging was `Btn7`, now `Btn22`).
 * One data table (`Ribbon\ButtonCatalog.cs`) instead of 30 copy-pasted `try / goto` blocks.
 * Revit version comes from the Revit API instead of being cut out of the assembly path (it broke when the folder layout changed).
 * Buttons whose DLL is not installed are skipped instead of showing a dead button; DLLs are also searched next to `MEPPanel.dll`.

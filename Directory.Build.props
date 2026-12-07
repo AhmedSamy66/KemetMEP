@@ -32,6 +32,20 @@
 		<StartProgram>$(RevitPath)Revit.exe</StartProgram>
 	</PropertyGroup>
 
+	<!-- Debug2024 / Release2024 are custom configuration names: the SDK only gives Optimize / DEBUG to a configuration named exactly Debug or Release,
+	     so they are set here to make the 2024 builds behave like Debug / Release. -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug2024'">
+		<Optimize>false</Optimize>
+		<DebugSymbols>true</DebugSymbols>
+		<DebugType>portable</DebugType>
+		<DefineConstants>$(DefineConstants);DEBUG;TRACE</DefineConstants>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)' == 'Release2024'">
+		<Optimize>true</Optimize>
+		<DebugType>portable</DebugType>
+		<DefineConstants>$(DefineConstants);TRACE</DefineConstants>
+	</PropertyGroup>
+
 	<PropertyGroup Condition="$(RevitVersion) &gt;= 2025">
 		<TargetFramework>net8.0-windows</TargetFramework>
 		<EnableDynamicLoading>true</EnableDynamicLoading>

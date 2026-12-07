@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -10,14 +10,6 @@ using System.Windows.Shapes;
 
 namespace MepWizard.Core
 {
-    /// <summary>One value shown in the size bar (Diameter, or Width and Height).</summary>
-    internal class SizeBarField
-    {
-        public string Label;     // "Diameter", "Width", "Height"
-        public string[] Texts;   // the sizes as shown, largest first
-        public int Selected;     // index in Texts: the size that is selected now
-    }
-
     /// <summary>
     /// The size bar: a slim floating bar at the top-centre of the view with an icon and one or two values (Diameter, or
     /// Width and Height). Each value is an editable drop-down: pick a size in the list, or click the value, type a number

@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Reflection;
 using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Events;
 using Kemet.Dc3D;
 using SprinklersCounter.Dc3D;
+using SprinklersCounter.Handlers;
 using SprinklersCounter.Services;
 
 namespace SprinklersCounter
@@ -35,7 +36,7 @@ namespace SprinklersCounter
             try
             {
                 // the tools (the first active tool owns the mouse), then the server (added AND activated), then the events
-                ExternalRequestService.Instance.Initialize();   // the modeless window posts its Revit work through this ExternalEvent
+                ExternalRequestHandler.Instance.Initialize();   // the modeless window posts its Revit work through this ExternalEvent
                 Dc3DEngine.Register(SprinklerArrowsTool.Instance);
                 Dc3DEngine.AddMouseBlocker(SprinklerCountWindowService.ContainsScreenPoint);   // no hover / click on arrows under the result window
 
@@ -59,7 +60,7 @@ namespace SprinklersCounter
             Dc3DEngine.Shutdown();
             Dc3DRegistry.Unregister(_server);
             SprinklerCountWindowService.Close();
-            ExternalRequestService.Instance.Shutdown();
+            ExternalRequestHandler.Instance.Shutdown();
             return Result.Succeeded;
         }
 

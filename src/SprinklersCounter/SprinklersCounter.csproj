@@ -16,14 +16,5 @@
 	<ItemGroup>
 		<Compile Include="..\Shared\Common\**\*.cs" Link="Common\%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
-	<ItemGroup>
-	  <Compile Remove="D:\New Revit Codes\KemetMEP\src\Shared\Mvvm\**" />
-	</ItemGroup>
-	<ItemGroup>
-	  <Compile Remove="D:\New Revit Codes\KemetMEP\src\Shared\UI\**" />
-	</ItemGroup>
-	<ItemGroup>
-	  <Page Remove="D:\New Revit Codes\KemetMEP\src\Shared\Design\**" />
-	</ItemGroup>
 
 </Project>

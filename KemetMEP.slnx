@@ -6,6 +6,7 @@
     <BuildType Name="Release2024" />
   </Configurations>
   <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
     <File Path=".gitignore" />
     <File Path="build-installer.ps1" />
     <File Path="Directory.Build.props" />

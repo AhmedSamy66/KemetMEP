@@ -1,0 +1,6 @@
+# Kemet MEP - editor settings (Visual Studio applies them the next time a file is saved)
+root = true
+
+# One encoding for all code files: UTF-8 with BOM (the Visual Studio default)
+[*.{cs,xaml,csproj,props,targets,addin}]
+charset = utf-8-bom
