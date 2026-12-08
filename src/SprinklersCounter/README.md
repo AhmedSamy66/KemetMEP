@@ -7,7 +7,7 @@ this add-in is a **start-with-Revit module** of the host (like MepWizard), not a
 ## Registration in the host (already done in this repo)
 * `src/MEPPanel/Modules/StartupModuleCatalog.cs` has the line
   `new StartupModuleDef("Sprinklers Counter", "SprinklersCounter", "SprinklersCounter.App", "Sprinklers Counter"),`
-* There is no `ButtonCatalog.cs` line: the module adds its own button to its own panel "Sprinklers Counter", the host must not add a second one.
+* There is no `ButtonCatalog.cs` line: the module adds its own button to the host's "Calculate" panel (the panel title is set in `StartupModuleCatalog.cs`), the host must not add a second one.
 * `src/Shared/Design` (`Tokens.xaml` + `Controls.xaml`) provide the display text token / style (`Font.Size.Display`, `Text.Display`) the result window uses.
 * The `Dc3D/` folder inside the add-in is specific to DirectContext3D add-ins (the workflow skill has no rule for it yet; the DC3D skill suggests it).
 * The button has no icon yet (Revit shows its text only).
@@ -27,7 +27,7 @@ the button only brings the window to the front (it does not start a new pick).
 * "Select sprinklers" works only in the project where the count was made (in another project it shows a message).
 
 ## First run in Revit (not compiled, not run - please test in this order and send back what fails, with the [Dc3D] debug lines)
-1. Revit starts without an error dialog; the Kemet MEP tab has the "Sprinklers Counter" panel.
+1. Revit starts without an error dialog; the "Count Sprinklers" button (with its icon) is in the Calculate panel of the Kemet MEP tab.
 2. Click the button, pick a pipe: the two arrows appear in a plan AND in a 3D view.
 3. Zoom in and out: the arrows keep their pixel size and do not disappear at extreme zoom.
 4. Move over an arrow: it highlights at once and un-highlights when you leave, no flicker.

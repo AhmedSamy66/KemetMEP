@@ -76,7 +76,7 @@ namespace MEPPanel
                 if (needsOpenGuard)
                     OpenGuard.Enable(application);
 
-                // after the ribbon tab exists: add-ins that start with Revit and add their own panel to it
+                // after the ribbon tab exists: add-ins that start with Revit and add their buttons to it (own panel or a host panel)
                 StartupModuleLoader.StartAll(application, searchDirs, title => EnsurePanel(application, title));
 
                 Log.Info("MEP Panel ready: " + added + " button(s) added, " + skipped + " skipped (DLL not installed).");

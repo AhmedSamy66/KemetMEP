@@ -6,6 +6,7 @@ using Kemet.Dc3D;
 using SprinklersCounter.Dc3D;
 using SprinklersCounter.Handlers;
 using SprinklersCounter.Services;
+using SprinklersCounter.UI;
 
 namespace SprinklersCounter
 {
@@ -28,6 +29,7 @@ namespace SprinklersCounter
         {
             var button = new PushButtonData(ButtonName, ButtonText, Assembly.GetExecutingAssembly().Location, ButtonCommandClass);
             button.ToolTip = ButtonTooltip;
+            RibbonIcons.ApplyCount(button);
             panel.AddItem(button);
         }
 

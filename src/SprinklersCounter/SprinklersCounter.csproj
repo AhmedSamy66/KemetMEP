@@ -17,4 +17,9 @@
 		<Compile Include="..\Shared\Common\**\*.cs" Link="Common\%(RecursiveDir)%(Filename)%(Extension)" />
 	</ItemGroup>
 
+	<!-- ribbon icons (count16 / count32), loaded by UI\RibbonIcons.cs -->
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\*.png" LogicalName="SprinklersCounter.Resources.%(Filename)%(Extension)" />
+	</ItemGroup>
+
 </Project>
