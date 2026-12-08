@@ -6,11 +6,11 @@ this add-in is a **start-with-Revit module** of the host (like MepWizard), not a
 
 ## Registration in the host (already done in this repo)
 * `src/MEPPanel/Modules/StartupModuleCatalog.cs` has the line
-  `new StartupModuleDef("Sprinklers Counter", "SprinklersCounter", "SprinklersCounter.App", "Sprinklers Counter"),`
+  `new StartupModuleDef("Sprinklers Counter", "SprinklersCounter", "SprinklersCounter.App", nameof(Ribbon.PanelId.Calculate)),`
 * There is no `ButtonCatalog.cs` line: the module adds its own button to the host's "Calculate" panel (the panel title is set in `StartupModuleCatalog.cs`), the host must not add a second one.
 * `src/Shared/Design` (`Tokens.xaml` + `Controls.xaml`) provide the display text token / style (`Font.Size.Display`, `Text.Display`) the result window uses.
 * The `Dc3D/` folder inside the add-in is specific to DirectContext3D add-ins (the workflow skill has no rule for it yet; the DC3D skill suggests it).
-* The button has no icon yet (Revit shows its text only).
+* Its icon (`Resources/count16.png` / `count32.png`) is embedded in the DLL and set by `UI/RibbonIcons.cs`.
 
 ## How it works
 Click **Count Sprinklers** -> pick a pipe of the fire network -> two arrows appear beside it (red toward the pipe's start, blue toward its end).
@@ -26,7 +26,7 @@ the button only brings the window to the front (it does not start a new pick).
 * In a looped network everything reachable beyond the clicked end is counted, including what lies on the other side of the loop.
 * "Select sprinklers" works only in the project where the count was made (in another project it shows a message).
 
-## First run in Revit (not compiled, not run - please test in this order and send back what fails, with the [Dc3D] debug lines)
+## Test in Revit after a change (send back what fails, with the [Dc3D] debug lines)
 1. Revit starts without an error dialog; the "Count Sprinklers" button (with its icon) is in the Calculate panel of the Kemet MEP tab.
 2. Click the button, pick a pipe: the two arrows appear in a plan AND in a 3D view.
 3. Zoom in and out: the arrows keep their pixel size and do not disappear at extreme zoom.
@@ -39,7 +39,6 @@ the button only brings the window to the front (it does not start a new pick).
 9. Open a dialog (Ctrl+P) while the arrows are shown, close it: clicks work normally again.
 10. Close Revit: no crash on exit.
 
-## Not verified
-- It was never compiled against the Revit API (only syntax + the skill's lint ran) and never run in Revit.
-- Depth testing: whether the pipe hides the arrows in shaded 3D views (they float beside the pipe, so it should not matter).
-- The module's static state must be the same one the button's command sees (host-panel note in the workflow skill): test on one net48 and one net8 Revit.
+## Verified
+- Tested in Revit on 2026-12-08: everything works.
+- Not checked on its own: whether the pipe hides the arrows in shaded 3D views (they float beside the pipe, so it should not matter).
