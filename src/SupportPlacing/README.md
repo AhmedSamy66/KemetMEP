@@ -11,6 +11,10 @@ double pipes and cable trays.
 * No licence check here: the host's startup gate covers it.
 
 ## Use
+The dialog keeps the groups of the old one, as cards: *Source*, *Spacing*, *Range of dimensions*, *Range for one support* and
+*Slope range* (ducts, pipes) or *Degree range* (cable trays). Groups that do not apply to the chosen category are hidden
+(*Max gap between pipes* only with double pipes). *Create on* (selected / all elements) sits next to the buttons.
+
 Open a 3D view (not perspective) in which the slabs are visible, click **Hangers**, choose the family type and the category, then **Create** or **Update**.
 * **Create**: supports on the selected elements (or every element of the category, see *Elements*).
 * **Update**: always checks every element of the category. New elements get supports, supports of deleted elements are deleted,
@@ -74,4 +78,4 @@ is editable, the dialog remembers its values. Removed: "Reverse Direction" (it w
 3. Double pipes in particular (the second pipe is found geometrically), and that supports are locked (move a pipe: the support follows).
 4. A linked model: supports are created at the right place, not locked.
 5. Cancel in the middle of a long run, then one Undo.
-6. The dialog in Light and Dark, and on a small screen (it scrolls).
+6. The dialog in Light and Dark: switch the category and check that only its groups show (slope or degree range, max gap between pipes).

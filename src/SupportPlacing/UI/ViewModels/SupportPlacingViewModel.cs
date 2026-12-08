@@ -4,9 +4,10 @@ using System.Globalization;
 using System.Linq;
 using System.Windows.Input;
 using Autodesk.Revit.DB;
-using SupportPlacing.Models;
 using KemetUI.Mvvm;
+using SupportPlacing.Models;
 using SupportPlacing.Services;
+using Visibility = System.Windows.Visibility;
 
 namespace SupportPlacing.UI.ViewModels
 {
@@ -95,25 +96,21 @@ namespace SupportPlacing.UI.ViewModels
             set
             {
                 if (!SetProperty(ref _categoryIndex, value)) return;
-                OnPropertyChanged(nameof(IsSlopeEnabled));
-                OnPropertyChanged(nameof(IsDegreeEnabled));
-                OnPropertyChanged(nameof(IsSisterDistanceEnabled));
-                OnPropertyChanged(nameof(CanEditMinSlope));
-                OnPropertyChanged(nameof(CanEditMaxSlope));
-                OnPropertyChanged(nameof(CanEditMinDegree));
-                OnPropertyChanged(nameof(CanEditMaxDegree));
+                OnPropertyChanged(nameof(SlopeVisibility));
+                OnPropertyChanged(nameof(DegreeVisibility));
+                OnPropertyChanged(nameof(SisterDistanceVisibility));
             }
         }
 
-        public bool IsSlopeEnabled { get { return Category != SupportCategory.CableTray; } }
-        public bool IsDegreeEnabled { get { return Category == SupportCategory.CableTray; } }
-        public bool IsSisterDistanceEnabled { get { return Category == SupportCategory.DoublePipe; } }
+        // Only the groups that apply to the chosen category are shown (the old dialog showed them all, disabled).
+        public Visibility SlopeVisibility { get { return ShowWhen(Category != SupportCategory.CableTray); } }
+        public Visibility DegreeVisibility { get { return ShowWhen(Category == SupportCategory.CableTray); } }
+        public Visibility SisterDistanceVisibility { get { return ShowWhen(Category == SupportCategory.DoublePipe); } }
 
-        // a filter field can be typed in when its check box is ticked AND the filter applies to the chosen category
-        public bool CanEditMinSlope { get { return _useMinSlope && IsSlopeEnabled; } }
-        public bool CanEditMaxSlope { get { return _useMaxSlope && IsSlopeEnabled; } }
-        public bool CanEditMinDegree { get { return _useMinDegree && IsDegreeEnabled; } }
-        public bool CanEditMaxDegree { get { return _useMaxDegree && IsDegreeEnabled; } }
+        private static Visibility ShowWhen(bool isShown)
+        {
+            return isShown ? Visibility.Visible : Visibility.Collapsed;
+        }
 
         private SupportCategory Category
         {
@@ -139,8 +136,11 @@ namespace SupportPlacing.UI.ViewModels
         public string StatusText
         {
             get { return _statusText; }
-            private set { SetProperty(ref _statusText, value); }
+            private set { if (SetProperty(ref _statusText, value)) OnPropertyChanged(nameof(StatusVisibility)); }
         }
+
+        /// <summary>The error line under the buttons takes space only when there is an error.</summary>
+        public Visibility StatusVisibility { get { return ShowWhen(!string.IsNullOrEmpty(_statusText)); } }
 
         // ------------------------------------------------------------ spacing (mm)
         public string DistanceFromText { get { return _distanceFromText; } set { SetProperty(ref _distanceFromText, value); } }
@@ -155,13 +155,13 @@ namespace SupportPlacing.UI.ViewModels
         public string MinDimensionText { get { return _minDimensionText; } set { SetProperty(ref _minDimensionText, value); } }
         public string MaxDimensionText { get { return _maxDimensionText; } set { SetProperty(ref _maxDimensionText, value); } }
 
-        public bool UseMinSlope { get { return _useMinSlope; } set { if (SetProperty(ref _useMinSlope, value)) OnPropertyChanged(nameof(CanEditMinSlope)); } }
-        public bool UseMaxSlope { get { return _useMaxSlope; } set { if (SetProperty(ref _useMaxSlope, value)) OnPropertyChanged(nameof(CanEditMaxSlope)); } }
+        public bool UseMinSlope { get { return _useMinSlope; } set { SetProperty(ref _useMinSlope, value); } }
+        public bool UseMaxSlope { get { return _useMaxSlope; } set { SetProperty(ref _useMaxSlope, value); } }
         public string MinSlopeText { get { return _minSlopeText; } set { SetProperty(ref _minSlopeText, value); } }
         public string MaxSlopeText { get { return _maxSlopeText; } set { SetProperty(ref _maxSlopeText, value); } }
 
-        public bool UseMinDegree { get { return _useMinDegree; } set { if (SetProperty(ref _useMinDegree, value)) OnPropertyChanged(nameof(CanEditMinDegree)); } }
-        public bool UseMaxDegree { get { return _useMaxDegree; } set { if (SetProperty(ref _useMaxDegree, value)) OnPropertyChanged(nameof(CanEditMaxDegree)); } }
+        public bool UseMinDegree { get { return _useMinDegree; } set { SetProperty(ref _useMinDegree, value); } }
+        public bool UseMaxDegree { get { return _useMaxDegree; } set { SetProperty(ref _useMaxDegree, value); } }
         public string MinDegreeText { get { return _minDegreeText; } set { SetProperty(ref _minDegreeText, value); } }
         public string MaxDegreeText { get { return _maxDegreeText; } set { SetProperty(ref _maxDegreeText, value); } }
 
@@ -234,9 +234,9 @@ namespace SupportPlacing.UI.ViewModels
             if (!TryParse(MinLengthText, out value) || value < 0) { error = "'Minimum length' must be a number of 0 or more."; return false; }
             result.MinLength = MillimetersToFeet(value);
 
-            if (!TryParse(MaxLengthText, out value) || value < 0) { error = "'One support up to' must be a number of 0 or more."; return false; }
+            if (!TryParse(MaxLengthText, out value) || value < 0) { error = "'Maximum length' must be a number of 0 or more."; return false; }
             result.MaxLength = MillimetersToFeet(value);
-            if (result.MaxLength < result.MinLength) { error = "'One support up to' must not be smaller than 'Minimum length'."; return false; }
+            if (result.MaxLength < result.MinLength) { error = "'Maximum length' must not be smaller than 'Minimum length'."; return false; }
 
             if (Category == SupportCategory.DoublePipe)
             {
