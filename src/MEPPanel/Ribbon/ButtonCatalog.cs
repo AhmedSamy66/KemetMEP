@@ -31,8 +31,12 @@ namespace MEPPanel.Ribbon
                 Cmd("Btn22", PanelId.Create, "End Edit", "AutomateTaging", "AutomateTaging.UnRegisterUpdaterCommand", "tag.png")
                     .Disabled().SeparatorBelow(),
                 Cmd("Btn23", PanelId.Create, "Riser Diagram", "RiserDiagram", "RiserDiagram.Main", "diagram.png"),
-                Cmd("Btn24", PanelId.Create, "Hangers", "Hangers", "Hangers.Commands.HangersCommand", "drill.png"),
-                Cmd("Btn25", PanelId.Create, "Cantilever", "Cantilever", "Cantilever.Commands.CantileverCommand", "drill.png"),
+                Cmd("Btn24", PanelId.Create, "Hangers", "Hangers", "Hangers.Commands.HangersCommand", "drill.png")
+                    .Tip("Place supports hosted on the slab above under ducts, pipes and cable trays, or update them after the model "
+                       + "changed. Open a 3D view in which the slabs are visible first."),
+                Cmd("Btn25", PanelId.Create, "Cantilever", "Cantilever", "Cantilever.Commands.CantileverCommand", "drill.png")
+                    .Tip("Place wall-mounted cantilever supports beside ducts, pipes and cable trays: on the nearest wall of each "
+                       + "selected element, or on a picked wall. Open a 3D view in which the walls are visible first."),
                 Cmd("Btn26", PanelId.Create, "HVAC Room\nShopDrawing", "HVACRoomShopDrawing", "HVACRoomShopDrawing.Main", "chat.png"),
                 Cmd("Btn27", PanelId.Create, "Sheet Creation", "SheetCreation", "SheetCreation.Main", "sheets.png"),
                 Cmd("Btn28", PanelId.Create, "Fcu\nSchedule", "FcuSchedule", "FcuSchedule.Main", "dataTable.png"),
@@ -53,7 +57,9 @@ namespace MEPPanel.Ribbon
                 Cmd("Btn67", PanelId.Modify, "Delete\nImported", "DeleteImported", "DeleteImported.Main", "iconCsharp.png"),
                 Cmd("Btn68", PanelId.Modify, "Transfer\nValues", "TransferValues", "TransferValues.Main", "transfer.png"),
                 Cmd("Btn69", PanelId.Modify, "Adjust\nLevels", "AdjustLevels", "AdjustLevels.Main", "adjust.png"),
-                Cmd("Btn70", PanelId.Modify, "Fill\nParameters", "FillParameters", "FillParameters.Commands.FillParametersCommand", "transfer.png"),
+                Cmd("Btn70", PanelId.Modify, "Fill\nParameters", "FillParameters", "FillParameters.Commands.FillParametersCommand", "transfer.png")
+                    .Tip("Fill parameters of elements: room name and number from the architectural link, each element's GUID, "
+                       + "or values from a CSV file."),
                 Cmd("Btn71", PanelId.Modify, "Cut\nPenetrations", "BleacherOpenings", "BleacherOpenings.Main", "bleacher.png"),
                 Cmd("Btn72", PanelId.Modify, "Scale\nTags", "ScaleTags", "ScaleTags.Main", "scale.png"),
                 Cmd("Btn73", PanelId.Modify, "Support\nAdjust", "SupportAdjust", "SupportAdjust.Main", "iconCsharp.png"),

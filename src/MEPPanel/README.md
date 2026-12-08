@@ -37,10 +37,11 @@ If the DLL is not found anywhere the button is simply not shown (and the log say
 Add one line to `Ribbon\ButtonCatalog.cs` in the right panel, e.g.
 
 ```csharp
-Cmd("Btn76", PanelId.Modify, "My\nTool", "MyTool", "MyTool.Commands.MyToolCommand", "mytool.png"),
+Cmd("Btn76", PanelId.Modify, "My\nTool", "MyTool", "MyTool.Commands.MyToolCommand", "mytool.png")
+    .Tip("What the tool does and how to start it, in one or two sentences."),
 ```
-(`Btn76` = new unique id, caption, DLL name without `.dll`, full command class name, icon file in `Resources\`),
-then rebuild.
+(`Btn76` = new unique id, caption, DLL name without `.dll`, full command class name, icon file in `Resources\`;
+`.Tip` = the tooltip - every add-in gets one, without it the caption is shown), then rebuild.
 
 **Button ids are numbered per panel** - take the next free number inside the range of the panel the button goes to:
 

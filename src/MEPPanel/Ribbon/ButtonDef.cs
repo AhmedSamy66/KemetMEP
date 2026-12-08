@@ -21,6 +21,12 @@ namespace MEPPanel.Ribbon
         /// <summary>Full class name of the IExternalCommand inside that DLL.</summary>
         public string ClassName { get; set; }
 
+        /// <summary>
+        /// What the command does, shown when the mouse rests on the button (one or two sentences, how to start it).
+        /// Every add-in brought into the repo gets one; without it the caption is shown.
+        /// </summary>
+        public string ToolTip { get; set; }
+
         /// <summary>PNG file name in the Resources folder.</summary>
         public string Icon { get; set; }
 
@@ -44,6 +50,12 @@ namespace MEPPanel.Ribbon
         public ButtonDef Available(string availabilityClass)
         {
             AvailabilityClass = availabilityClass;
+            return this;
+        }
+
+        public ButtonDef Tip(string toolTip)
+        {
+            ToolTip = toolTip;
             return this;
         }
 

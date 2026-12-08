@@ -172,7 +172,7 @@ namespace MEPPanel
             var pulldownData = new PulldownButtonData(def.Name, def.Text)
             {
                 LargeImage = IconProvider.Get(def.Icon, def.Text),
-                ToolTip = FlatText(def.Text)
+                ToolTip = GetToolTip(def)
             };
 
             var pulldown = (PulldownButton)panel.AddItem(pulldownData);
@@ -197,13 +197,18 @@ namespace MEPPanel
             var data = new PushButtonData(def.Name, def.Text, dllPath, def.ClassName)
             {
                 LargeImage = IconProvider.Get(def.Icon, def.Text),
-                ToolTip = FlatText(def.Text)
+                ToolTip = GetToolTip(def)
             };
 
             if (!string.IsNullOrEmpty(def.AvailabilityClass))
                 data.AvailabilityClassName = def.AvailabilityClass;
 
             return data;
+        }
+
+        private static string GetToolTip(ButtonDef def)
+        {
+            return string.IsNullOrWhiteSpace(def.ToolTip) ? FlatText(def.Text) : def.ToolTip;
         }
 
         private static string FlatText(string text)
