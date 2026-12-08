@@ -60,6 +60,7 @@
     <File Path="src/Shared/Design/Tokens.xaml" />
   </Folder>
   <Folder Name="/src/Shared/Kit/">
+    <File Path="src/Shared/Kit/ActiveView3DHelper.cs" />
     <File Path="src/Shared/Kit/ExternalEventHandlerBase.cs" />
     <File Path="src/Shared/Kit/IProgressReporter.cs" />
     <File Path="src/Shared/Kit/ProgressRun.cs" />

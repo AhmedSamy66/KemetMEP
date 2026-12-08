@@ -33,7 +33,7 @@ namespace Cantilever.Services
             if (symbol == null) throw new UserFacingException("The chosen family type is no longer in the project. Close the window and open it again.");
 
             List<MEPCurve> elements = CollectElements(document);
-            WallProbeService wallProbe = new WallProbeService(document, FindUsable3DView(document, report));
+            WallProbeService wallProbe = new WallProbeService(document, ActiveView3DHelper.GetActiveView3D(document, "the walls"));
 
             WallTarget pickedWall = null;
             if (_request.Mode == RunMode.PickedWallAndElement)
@@ -97,21 +97,6 @@ namespace Cantilever.Services
             if (selected.Count == 0)
                 throw new UserFacingException("Select the ducts, pipes or cable trays to support in Revit, then click Place supports again.");
             return selected;
-        }
-
-        /// <summary>The walls are found from a 3D view (visibility rules apply), normally the active one.</summary>
-        private static View3D FindUsable3DView(Document document, RunReport report)
-        {
-            View3D active = document.ActiveView as View3D;
-            if (active != null && !active.IsTemplate && !active.IsPerspective) return active;
-
-            View3D fallback = new FilteredElementCollector(document).OfClass(typeof(View3D)).Cast<View3D>()
-                .FirstOrDefault(view => !view.IsTemplate && !view.IsPerspective);
-            if (fallback == null)
-                throw new UserFacingException("Open a 3D view (not perspective) in which the walls are visible, then try again.");
-
-            report.Notes.Add("The active view is not a usable 3D view, so '" + fallback.Name + "' was used to find the walls.");
-            return fallback;
         }
 
         private static void ActivateSymbol(Document document, FamilySymbol symbol)

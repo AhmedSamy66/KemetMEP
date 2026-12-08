@@ -85,26 +85,11 @@ namespace SupportPlacing.Services
                 context.ToHost = Transform.Identity;
             }
 
-            View3D view = FindUsable3DView(document, report);
+            View3D view = ActiveView3DHelper.GetActiveView3D(document, "the slabs");
             SlabProbeService slabProbe = new SlabProbeService(view);
             context.Strategy = SupportStrategy.Create(_settings, document, symbol, slabProbe);   // also checks the family type parameters
             context.LockService = _settings.UseLinkedFile ? null : new AlignmentLockService(document, report);
             return context;
-        }
-
-        /// <summary>The slabs are found from a 3D view (visibility rules apply), normally the active one.</summary>
-        private static View3D FindUsable3DView(Document document, RunReport report)
-        {
-            View3D active = document.ActiveView as View3D;
-            if (active != null && !active.IsTemplate && !active.IsPerspective) return active;
-
-            View3D fallback = new FilteredElementCollector(document).OfClass(typeof(View3D)).Cast<View3D>()
-                .FirstOrDefault(view => !view.IsTemplate && !view.IsPerspective);
-            if (fallback == null)
-                throw new UserFacingException("Open a 3D view (not perspective) in which the slabs are visible, then run the command again.");
-
-            report.Notes.Add("The active view is not a usable 3D view, so '" + fallback.Name + "' was used to find the slabs.");
-            return fallback;
         }
 
         private static void ActivateSymbol(SupportRunContext context)

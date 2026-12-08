@@ -11,7 +11,7 @@ on the wall beside ducts, pipes and cable trays, and sets the arm length of each
 * No licence check here: the old add-in read a file on a network share and checked the Windows domain; the host's startup gate covers it.
 
 ## Use
-Open a 3D view (not perspective) in which the walls are visible, click **Cantilever**, choose the family type, then pick a mode next
+Open a 3D view (not perspective) in which the walls are visible (the run refuses any other active view), click **Cantilever**, choose the family type, then pick a mode next
 to the button and click **Place supports**:
 * **Selected elements** (old "Support Selected Elements by Cantilever"): every selected duct, pipe and cable tray. For each support
   the nearest wall on either side of the element is found (in a linked model or in the project itself).
@@ -48,7 +48,8 @@ Fixed:
 * After one support failed, the old code disposed its transaction and silently failed every later support of the run.
 * Vertical elements in *Selected elements* crashed (the side ray had no length); they are skipped and counted.
 * *Distance from ends* larger than half the element crashed; the element then gets one support in the middle.
-* Not in a 3D view: crash. Now the active 3D view, or another 3D view with a note, or a message.
+* Not in a 3D view: crash. Now a message asks for a 3D view (not perspective); the walls are always found in the active view, never in
+  another 3D view picked silently (`KemetKit.ActiveView3DHelper`, the same rule as Hangers).
 * Insulation and the Generic Models category were read by English names; now through the API.
 * The picks were made from the window outside Revit's API context and any other error escaped as a Revit crash dialog; now picks
   and runs go through ExternalEvent handlers and errors are shown in the window.

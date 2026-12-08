@@ -10,18 +10,12 @@ namespace Cantilever.Models
         private const int MaxErrorsShown = 5;
         private readonly Dictionary<string, int> _errors = new Dictionary<string, int>();
 
-        public RunReport()
-        {
-            Notes = new List<string>();
-        }
-
         public int PlacedCount { get; set; }
         public int TooShortCount { get; set; }
         /// <summary>Positions where no wall was found beside the element (or, with a picked wall, where the picked wall is not beside it).</summary>
         public int NoWallCount { get; set; }
         public int VerticalCount { get; set; }
         public bool IsCancelled { get; set; }
-        public List<string> Notes { get; private set; }
 
         public void AddError(string message)
         {
@@ -44,8 +38,6 @@ namespace Cantilever.Models
             }
             if (VerticalCount > 0) text.AppendLine("Vertical elements skipped: " + VerticalCount);
             if (IsCancelled) text.AppendLine("The run was cancelled - everything done so far is kept (one Undo reverts it).");
-
-            foreach (string note in Notes) text.AppendLine(note);
 
             if (_errors.Count > 0)
             {

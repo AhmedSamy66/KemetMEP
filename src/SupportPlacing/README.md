@@ -15,7 +15,8 @@ The dialog keeps the groups of the old one, as cards: *Source*, *Spacing*, *Rang
 *Slope range* (ducts, pipes) or *Degree range* (cable trays). Groups that do not apply to the chosen category are hidden
 (*Max gap between pipes* only with double pipes). *Create on* (selected / all elements) sits next to the buttons.
 
-Open a 3D view (not perspective) in which the slabs are visible, click **Hangers**, choose the family type and the category, then **Create** or **Update**.
+Open a 3D view (not perspective) in which the slabs are visible (the run refuses any other active view; it no longer
+falls back to another 3D view, whose hidden links could silently skip supports), click **Hangers**, choose the family type and the category, then **Create** or **Update**.
 The window is **modeless**: Revit stays usable while it is open, so you can change the selection (or the view) and click Create again
 without closing it. Clicking **Hangers** again brings the open window to the front instead of opening a second one. The window belongs
 to the project it was opened in (its family and link lists come from there): it closes with that project, and a run asked for while
