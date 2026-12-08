@@ -56,7 +56,7 @@ Never renumber an existing button: Revit keyboard shortcuts and the Quick Access
 ## What changed compared with the old version
 
 * Same tab, panels, captions, order, icons and classes as the old `Plugin.cs`. Two deliberate differences: *Get Room Parameters*
-  (`GetRooms`) is now *Fill Parameters* (`FillParameters.Commands.FillParametersCommand`), and *Hangers* points to `SupportPlacing.dll` instead of `SupportPlacingN.dll`.
+  (`GetRooms`) is now *Fill Parameters* (`FillParameters.Commands.FillParametersCommand`), and *Hangers* points to `SupportPlacing.dll` (`SupportPlacing.Commands.SupportPlacingCommand`) instead of `SupportPlacingN.dll`.
 * Button ids were renumbered once, on purpose, so that every panel has its own range (table above; the old ids were `Btn1` - `Btn32`).
   Shortcuts / Quick Access Toolbar entries saved under an old id no longer apply, and an old add-in DLL that finds one of the buttons by its id
   must use the new id (for example *End Edit* of AutomateTaging was `Btn7`, now `Btn22`).

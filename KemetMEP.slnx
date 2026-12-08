@@ -19,6 +19,7 @@
     <Project Path="src/MEPPanel/MEPPanel.csproj" />
     <Project Path="src/MepWizard/MepWizard.csproj" Id="5f3cf9a2-ef52-4ad9-9dee-37e8db78e330" />
     <Project Path="src/SprinklersCounter/SprinklersCounter.csproj" Id="64a7ef3e-339d-418f-8f26-299f73c949fc" />
+    <Project Path="src/SupportPlacing/SupportPlacing.csproj" Id="088469b4-d373-4e29-b451-8a4be2dbea60" />
   </Folder>
   <Folder Name="/src/Shared/" />
   <Folder Name="/src/Shared/Common/" />

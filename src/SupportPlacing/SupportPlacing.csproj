@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+	  SupportPlacing ("Hangers") - stand-alone Revit command add-in (DLL only, NO .addin file).
+	  Launched from the "Create" panel of the MEP Panel host add-in (class SupportPlacing.Commands.SupportPlacingCommand).
+	  Framework, Revit references, version, compile symbols, the copy-to-Revit step and the Kemet design system links
+	  are shared by all projects and live in Directory.Build.props / Directory.Build.targets at the solution root.
+	-->
+	<PropertyGroup>
+		<AssemblyName>SupportPlacing</AssemblyName>
+		<RootNamespace>SupportPlacing</RootNamespace>
+		<UseKemetDesign>true</UseKemetDesign>
+	</PropertyGroup>
+
+</Project>

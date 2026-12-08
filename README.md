@@ -70,6 +70,7 @@ not remove them on uninstall (only the log).
 | `%LOCALAPPDATA%\MEPPanel\theme.txt` | every window (Kemet design system): Auto / Light / Dark, shared by the whole tab |
 | `%LOCALAPPDATA%\MEPPanel\MEPPanel.log` | the host (removed by the uninstaller) |
 | `%LOCALAPPDATA%\MEPPanel\FillParameters.settings` | FillParameters |
+| `%LOCALAPPDATA%\MEPPanel\SupportPlacing.settings` | Hangers (SupportPlacing) |
 | `%APPDATA%\MepWizard\settings.xml` | MEP Wizard (older location, kept so existing settings survive) |
 
 A new add-in that needs a settings file puts it in `%LOCALAPPDATA%\MEPPanel\<AddinName>.settings`.
