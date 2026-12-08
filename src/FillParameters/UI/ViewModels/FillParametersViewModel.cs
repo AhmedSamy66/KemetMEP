@@ -4,17 +4,17 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using FillParameters.Handlers;
 using FillParameters.Models;
 using FillParameters.Services;
 using KemetUI.Mvvm;
+using KemetKit;
 
 namespace FillParameters.UI.ViewModels
 {
     /// <summary>
     /// State and commands of the Fill Parameters window (tabs: Rooms, GUID, CSV).
-    /// It never calls the Revit API: a button builds a <see cref="FillRequest"/> and raises the ExternalEvent,
-    /// the handler reports back through <see cref="FillParametersHandler.Completed"/>.
+    /// It never calls the Revit API and knows no Revit UI type: a button builds a <see cref="FillRequest"/> and hands it to
+    /// <c>requestFill</c> (the command connects it to the ExternalEvent handler), which reports back through <see cref="ShowFillResult"/>.
     /// </summary>
     internal sealed class FillParametersViewModel : ViewModelBase
     {
@@ -22,9 +22,10 @@ namespace FillParameters.UI.ViewModels
 
         private static readonly string[] IdColumnCandidates = { "elementid", "elementsid", "id", "revitid", "elemid", "uniqueid", "guid" };
 
-        private readonly FillParametersHandler _fillHandler;
-        private readonly LinkListHandler _linkListHandler;
-        private readonly UserSettingsService _settingsService;
+        private readonly Func<FillRequest, bool> _requestFill;
+        private readonly Func<bool> _requestLinkNames;
+        private readonly UserSettingsFile<FillParametersUserSettings> _userSettingsFile =
+            new UserSettingsFile<FillParametersUserSettings>("FillParameters");
         private readonly List<RelayCommand> _commands = new List<RelayCommand>();
         private readonly Dictionary<string, bool> _columnSelection = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
@@ -42,12 +43,13 @@ namespace FillParameters.UI.ViewModels
         private bool _isWindowHidden;
         private int _selectedTabIndex;
 
-        public FillParametersViewModel(FillParametersHandler fillHandler, LinkListHandler linkListHandler,
-            IList<string> linkNames, UserSettingsService settingsService)
+        /// <param name="requestFill">Queues a fill for Revit; false when Revit refused it. The result comes back through <see cref="ShowFillResult"/>.</param>
+        /// <param name="requestLinkNames">Queues a re-read of the loaded links; the names come back through <see cref="ShowLinkNames"/>.</param>
+        public FillParametersViewModel(Func<FillRequest, bool> requestFill, Func<bool> requestLinkNames,
+            IList<string> linkNames)
         {
-            _fillHandler = fillHandler;
-            _linkListHandler = linkListHandler;
-            _settingsService = settingsService;
+            _requestFill = requestFill;
+            _requestLinkNames = requestLinkNames;
 
             LinkNames = new ObservableCollection<string>();
             CsvColumnNames = new ObservableCollection<string>();
@@ -63,12 +65,12 @@ namespace FillParameters.UI.ViewModels
             FillCsvCurrentSelectionCommand = Register(new RelayCommand(() => StartCsv(FillOperation.CsvCurrentSelection), CanFillCsv));
             FillCsvPickedElementsCommand = Register(new RelayCommand(() => StartCsv(FillOperation.CsvPickedElements), CanFillCsv));
 
-            FillParametersSettings settings = _settingsService.Load();
+            FillParametersUserSettings settings = _userSettingsFile.Load() ?? new FillParametersUserSettings();
             _roomNameParameter = settings.RoomNameParameter;
             _roomNumberParameter = settings.RoomNumberParameter;
             _guidParameter = settings.GuidParameter;
             _skipEmptyValues = settings.SkipEmptyValues;
-            _selectedTabIndex = settings.SelectedTabIndex;
+            _selectedTabIndex = settings.SelectedTabIndex >= 0 && settings.SelectedTabIndex <= 2 ? settings.SelectedTabIndex : 0;   // Rooms, GUID, CSV
             _idColumn = settings.CsvIdColumn;
 
             ApplyLinkNames(linkNames, settings.LinkName);
@@ -78,9 +80,6 @@ namespace FillParameters.UI.ViewModels
             {
                 LoadCsvHeaders();
             }
-
-            _fillHandler.Completed += OnFillCompleted;
-            _linkListHandler.LinksLoaded += OnLinksLoaded;
         }
 
         /// <summary>The window must hide itself: the user is about to pick in the Revit view.</summary>
@@ -200,7 +199,13 @@ namespace FillParameters.UI.ViewModels
         public string ReportText
         {
             get { return _reportText; }
-            private set { SetProperty(ref _reportText, value); }
+            private set { if (SetProperty(ref _reportText, value)) OnPropertyChanged(nameof(ReportVisibility)); }
+        }
+
+        /// <summary>The result strip takes space only after a run.</summary>
+        public System.Windows.Visibility ReportVisibility
+        {
+            get { return string.IsNullOrEmpty(_reportText) ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible; }
         }
 
         /// <summary>Called by the window after the user picked a CSV file in the file dialog.</summary>
@@ -210,9 +215,9 @@ namespace FillParameters.UI.ViewModels
             LoadCsvHeaders();
         }
 
-        public void SaveSettings()
+        public void SaveUserSettings()
         {
-            _settingsService.Save(new FillParametersSettings
+            _userSettingsFile.Save(new FillParametersUserSettings
             {
                 LinkName = _selectedLinkName ?? string.Empty,
                 RoomNameParameter = (_roomNameParameter ?? string.Empty).Trim(),
@@ -265,14 +270,15 @@ namespace FillParameters.UI.ViewModels
         {
             IsBusy = true;
             StatusText = "Refreshing the link list...";
-            if (!_linkListHandler.TryRaise(null))
+            if (_requestLinkNames == null || !_requestLinkNames())
             {
                 IsBusy = false;
                 StatusText = "Revit is busy right now. Try again in a moment.";
             }
         }
 
-        private void OnLinksLoaded(IList<string> linkNames)
+        /// <summary>Called by the link list handler (on Revit's thread, which is also the window's).</summary>
+        public void ShowLinkNames(IList<string> linkNames)
         {
             ApplyLinkNames(linkNames, _selectedLinkName);
             StatusText = linkNames.Count == 0 ? "No loaded Revit links were found." : StatusReady;
@@ -370,7 +376,7 @@ namespace FillParameters.UI.ViewModels
                 RebuildParameterColumns();
                 CsvInfoText = string.Format("{0} row(s), {1} column(s).", table.Rows.Count, CsvColumnNames.Count);
             }
-            catch (FillParametersException ex)
+            catch (UserFacingException ex)
             {
                 SetProperty(ref _idColumn, null, nameof(IdColumn));
                 CsvInfoText = ex.Message;
@@ -444,7 +450,7 @@ namespace FillParameters.UI.ViewModels
 
         private void StartOperation(FillRequest request, bool needsPicking, string statusText)
         {
-            SaveSettings();
+            SaveUserSettings();
 
             ReportText = string.Empty;
             StatusText = statusText;
@@ -456,13 +462,14 @@ namespace FillParameters.UI.ViewModels
                 RaiseEvent(PickingStarted);
             }
 
-            if (!_fillHandler.TryRaise(request))
+            if (_requestFill == null || !_requestFill(request))
             {
                 FinishOperation("Revit is busy right now. Try again in a moment.", null);
             }
         }
 
-        private void OnFillCompleted(FillReport report)
+        /// <summary>Called by the fill handler (on Revit's thread, which is also the window's) when a fill is over.</summary>
+        public void ShowFillResult(FillReport report)
         {
             string status;
             if (!string.IsNullOrEmpty(report.FatalError))

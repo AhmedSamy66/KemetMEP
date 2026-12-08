@@ -68,7 +68,7 @@ namespace SupportPlacing.Commands
                 {
                     _openWindow = null;
                     uiApplication.Application.DocumentClosing -= onDocumentClosing;
-                    viewModel.SavePreferences();
+                    viewModel.SaveUserSettings();
                     runHandler.Dispose();
                 };
 

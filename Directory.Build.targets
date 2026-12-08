@@ -7,7 +7,7 @@
 		<Copy SourceFiles="$(TargetPath)" DestinationFolder="$(AddinDllDir)" ContinueOnError="true" />
 	</Target>
 
-	<!-- Kemet design system (src\Shared\Design, src\Shared\UI, src\Shared\Mvvm): linked as SOURCE into every project that sets
+	<!-- Kemet design system (src\Shared\Design, src\Shared\UI, src\Shared\Mvvm) and add-in kit (src\Shared\Kit): linked as SOURCE into every project that sets
 	     <UseKemetDesign>true</UseKemetDesign> in its csproj, so each add-in carries its own copy (no shared DLL) and all of them
 	     are built from the same files. XAML lands at UI\Design\ inside the assembly: /<AssemblyName>;component/UI/Design/KemetTheme.xaml -->
 	<PropertyGroup>
@@ -17,6 +17,9 @@
 		<Page Include="$(KemetSharedDir)Design\*.xaml" Link="UI\Design\%(Filename)%(Extension)" />
 		<Compile Include="$(KemetSharedDir)UI\*.cs" Link="UI\Design\%(Filename)%(Extension)" />
 		<Compile Include="$(KemetSharedDir)Mvvm\*.cs" Link="UI\Mvvm\%(Filename)%(Extension)" />
+		<!-- Kemet add-in kit (src\Shared\Kit, namespace KemetKit): what every add-in with a window does the same way -
+		     ExternalEventHandlerBase, UserFacingException, UserSettingsFile. Same rule: linked as source, one copy per DLL. -->
+		<Compile Include="$(KemetSharedDir)Kit\*.cs" Link="Kit\%(Filename)%(Extension)" />
 	</ItemGroup>
 
 </Project>

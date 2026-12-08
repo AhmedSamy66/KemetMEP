@@ -57,6 +57,11 @@
                                Text="No sprinklers found. Check that the pipe end is connected to the network and that the sprinklers are connected to the pipes."/>
                 </Border>
 
+                <!-- message of an action that could not be done -->
+                <Border Style="{DynamicResource InfoBar.Danger}" Margin="0,12,0,0" Visibility="{Binding ErrorVisibility}">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding ErrorText}"/>
+                </Border>
+
                 <!-- by type -->
                 <Border Style="{DynamicResource Card}" Margin="0,12,0,0" Visibility="{Binding TypeTableVisibility}">
                     <StackPanel>

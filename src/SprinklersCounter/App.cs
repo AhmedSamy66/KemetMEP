@@ -38,7 +38,7 @@ namespace SprinklersCounter
             try
             {
                 // the tools (the first active tool owns the mouse), then the server (added AND activated), then the events
-                ExternalRequestHandler.Instance.Initialize();   // the modeless window posts its Revit work through this ExternalEvent
+                ExternalRequestHandler.Initialize();   // the modeless window posts its Revit work through this ExternalEvent
                 Dc3DEngine.Register(SprinklerArrowsTool.Instance);
                 Dc3DEngine.AddMouseBlocker(SprinklerCountWindowService.ContainsScreenPoint);   // no hover / click on arrows under the result window
 
@@ -76,7 +76,7 @@ namespace SprinklersCounter
             Dc3DRegistry.Unregister(_server);
             _server = null;
             SprinklerCountWindowService.Close();
-            ExternalRequestHandler.Instance.Shutdown();
+            ExternalRequestHandler.Shutdown();
         }
 
         private static void OnIdling(object sender, IdlingEventArgs e)

@@ -18,13 +18,17 @@ Move the mouse over an arrow: it highlights. Click it: the sprinklers in that di
 Esc or a click on empty space removes the arrows (the arrows also disappear the moment you click one).
 The result window is **modeless**: Revit stays fully usable while it is open. It has Close / Select sprinklers / Count another; "Count another"
 starts a new pipe pick, and the next count replaces the result in the same window. If you click the ribbon button while the window is open,
-the button only brings the window to the front (it does not start a new pick).
+the button only brings the window to the front (it does not start a new pick). A message (e.g. the sprinklers were counted in another
+project) is shown in red inside the window when it is open, and in a Revit dialog only when it is not.
+The window is opened by the arrows tool, not by a command, so it is owned by `Services/SprinklerCountWindowService` and its
+ExternalEvent handler is created once at startup - the other add-ins open their window from the command. The handler base,
+`UserFacingException` and the rest come from `src/Shared/Kit`, as in every add-in.
 
 ## What is counted
 * Only sprinklers that are **connected** to the pipe network: a sprinkler placed near a pipe without a connection is not found.
 * The walk goes through pipes, flexible pipes, placeholder pipes, fittings and accessories (valves...). Equipment and any other element end the walk.
 * In a looped network everything reachable beyond the clicked end is counted, including what lies on the other side of the loop.
-* "Select sprinklers" works only in the project where the count was made (in another project it shows a message).
+* "Select sprinklers" works only in the project where the count was made (in another project it shows a message in the window).
 
 ## Test in Revit after a change (send back what fails, with the [Dc3D] debug lines)
 1. Revit starts without an error dialog; the "Count Sprinklers" button (with its icon) is in the Calculate panel of the Kemet MEP tab.

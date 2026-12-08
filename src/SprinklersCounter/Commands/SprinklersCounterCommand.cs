@@ -4,6 +4,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using SprinklersCounter.Models;
 using SprinklersCounter.Services;
+using KemetKit;
 
 namespace SprinklersCounter.Commands
 {
@@ -16,7 +17,6 @@ namespace SprinklersCounter.Commands
     [Transaction(TransactionMode.Manual)]
     public class SprinklersCounterCommand : IExternalCommand
     {
-        private const string DialogTitle = "Sprinklers counter";
 
         public Result Execute(ExternalCommandData commandData, ref string message, ElementSet elements)
         {
@@ -33,9 +33,9 @@ namespace SprinklersCounter.Commands
                 // Esc in the pipe pick: nothing to report.
                 return Result.Cancelled;
             }
-            catch (UserMessageException ex)
+            catch (UserFacingException ex)
             {
-                TaskDialog.Show(DialogTitle, ex.Message);
+                SprinklerCountWindowService.ShowError(ex.Message);
                 return Result.Cancelled;
             }
             catch (Exception ex)

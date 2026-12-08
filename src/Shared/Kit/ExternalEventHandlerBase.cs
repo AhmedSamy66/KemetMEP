@@ -1,12 +1,14 @@
-﻿using System;
+using System;
 using Autodesk.Revit.UI;
 
-namespace FillParameters.Handlers
+namespace KemetKit
 {
     /// <summary>
-    /// Base class for the ExternalEvent handlers of a modeless window: the window hands over a request object,
-    /// Revit calls the handler when it is ready for API calls, and <see cref="HandleRequest"/> runs in that context.
-    /// Create instances only inside a command's Execute (ExternalEvent.Create needs a valid API context).
+    /// Base class of every ExternalEvent handler of the tab. A modeless window (or a tool) hands over a request object with
+    /// <see cref="TryRaise"/>; Revit calls the handler when it is ready for API calls, and <see cref="HandleRequest"/> runs in that context.
+    /// Only the last request is kept: a second one before Revit got to the first replaces it.
+    /// Create instances only in a valid API context: inside a command's Execute or an application's OnStartup (ExternalEvent.Create).
+    /// Linked as source from src\Shared\Kit into every add-in, like the design system: each DLL carries its own copy.
     /// </summary>
     internal abstract class ExternalEventHandlerBase<TRequest> : IExternalEventHandler, IDisposable
     {

@@ -1,5 +1,6 @@
 ﻿using Autodesk.Revit.DB;
 using FillParameters.Models;
+using KemetKit;
 
 namespace FillParameters.Helpers
 {
@@ -13,7 +14,7 @@ namespace FillParameters.Helpers
         {
             if (status != TransactionStatus.Committed)
             {
-                throw new FillParametersException("Revit could not complete the change and rolled it back, so nothing was written to the model.");
+                throw new UserFacingException("Revit could not complete the change and rolled it back, so nothing was written to the model.");
             }
         }
     }

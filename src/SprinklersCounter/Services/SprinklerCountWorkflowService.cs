@@ -7,6 +7,7 @@ using SprinklersCounter.Dc3D;
 using SprinklersCounter.Handlers;
 using SprinklersCounter.Helpers;
 using SprinklersCounter.Models;
+using KemetKit;
 
 namespace SprinklersCounter.Services
 {
@@ -23,10 +24,10 @@ namespace SprinklersCounter.Services
         private readonly PipePickService _pipePickService = new PipePickService();
         private readonly SprinklerCountService _countService = new SprinklerCountService();
 
-        /// <summary>Throws OperationCanceledException when the user presses Esc, UserMessageException when the user must fix something.</summary>
+        /// <summary>Throws OperationCanceledException when the user presses Esc, UserFacingException when the user must fix something.</summary>
         public void PickPipeAndShowArrows(UIDocument uiDocument)
         {
-            if (uiDocument == null) throw new UserMessageException("Open a project first.");
+            if (uiDocument == null) throw new UserFacingException("Open a project first.");
 
             View view = uiDocument.Document.ActiveView;
             EnsureViewCanShowArrows(view);
@@ -50,7 +51,7 @@ namespace SprinklersCounter.Services
             XYZ towardViewer = view.RightDirection.CrossProduct(view.UpDirection).Normalize();
             if (Math.Abs(state.Tangent.DotProduct(towardViewer)) > EdgeOnLimit)
             {
-                throw new UserMessageException(
+                throw new UserFacingException(
                     "The pipe points straight at the view, so its direction arrows cannot be seen. " +
                     "Open a section, an elevation or a 3D view where the pipe is visible along its length, and try again.");
             }
@@ -68,19 +69,19 @@ namespace SprinklersCounter.Services
             SprinklerCountWindowService.ShowResult(
                 result,
                 uiDocument.Application.MainWindowHandle,
-                () => ExternalRequestHandler.Instance.Post(application => SelectSprinklers(application.ActiveUIDocument, result)),
-                () => ExternalRequestHandler.Instance.Post(application => PickPipeAndShowArrows(application.ActiveUIDocument)));
+                () => ExternalRequestHandler.Post(application => SelectSprinklers(application.ActiveUIDocument, result)),
+                () => ExternalRequestHandler.Post(application => PickPipeAndShowArrows(application.ActiveUIDocument)));
         }
 
         /// <summary>The window's "Select sprinklers": runs in a Revit API context (posted by the window).</summary>
         private static void SelectSprinklers(UIDocument uiDocument, SprinklerCountResult result)
         {
-            if (uiDocument == null) throw new UserMessageException("Open a project first.");
+            if (uiDocument == null) throw new UserFacingException("Open a project first.");
 
             // ElementIds repeat from one project to another: never select by id in a project other than the one that was counted
             if (DocumentIdentity.Of(uiDocument.Document) != result.DocumentKey)
             {
-                throw new UserMessageException("These sprinklers were counted in another project. Make that project active again, or count again here.");
+                throw new UserFacingException("These sprinklers were counted in another project. Make that project active again, or count again here.");
             }
 
             // the user may have changed the document since the count: select only what still exists
@@ -92,7 +93,7 @@ namespace SprinklersCounter.Services
 
             if (existing.Count == 0)
             {
-                throw new UserMessageException("These sprinklers are not in the open document any more. Count again to select them.");
+                throw new UserFacingException("These sprinklers are not in the open document any more. Count again to select them.");
             }
             uiDocument.Selection.SetElementIds(existing);
         }
@@ -110,7 +111,7 @@ namespace SprinklersCounter.Services
                 case ViewType.ThreeD:
                     return;
                 default:
-                    throw new UserMessageException(
+                    throw new UserFacingException(
                         "Open a plan, a section, an elevation or a 3D view that shows the fire protection pipes, then run the tool again.");
             }
         }

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using FillParameters.Models;
+using KemetKit;
 
 namespace FillParameters.Services
 {
@@ -21,12 +22,12 @@ namespace FillParameters.Services
         {
             if (string.IsNullOrWhiteSpace(filePath))
             {
-                throw new FillParametersException("Select a CSV file first.");
+                throw new UserFacingException("Select a CSV file first.");
             }
 
             if (!File.Exists(filePath))
             {
-                throw new FillParametersException(string.Format("The CSV file was not found: {0}", filePath));
+                throw new UserFacingException(string.Format("The CSV file was not found: {0}", filePath));
             }
 
             byte[] bytes;
@@ -42,11 +43,11 @@ namespace FillParameters.Services
             }
             catch (IOException ex)
             {
-                throw new FillParametersException("The CSV file could not be read: " + ex.Message);
+                throw new UserFacingException("The CSV file could not be read: " + ex.Message);
             }
             catch (UnauthorizedAccessException ex)
             {
-                throw new FillParametersException("The CSV file could not be read: " + ex.Message);
+                throw new UserFacingException("The CSV file could not be read: " + ex.Message);
             }
 
             return Parse(Decode(bytes));
@@ -80,7 +81,7 @@ namespace FillParameters.Services
 
             if (records.Count == 0)
             {
-                throw new FillParametersException("The CSV file is empty.");
+                throw new UserFacingException("The CSV file is empty.");
             }
 
             List<string> headers = records[0].Select(header => header.Trim().Trim('\uFEFF')).ToList();

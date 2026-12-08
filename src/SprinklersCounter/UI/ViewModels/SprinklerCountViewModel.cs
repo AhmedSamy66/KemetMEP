@@ -13,6 +13,7 @@ namespace SprinklersCounter.UI.ViewModels
     internal sealed class SprinklerCountViewModel : ViewModelBase
     {
         private readonly SprinklerCountResult _result;
+        private string _errorText = string.Empty;
 
         public SprinklerCountViewModel(SprinklerCountResult result, Action selectSprinklers, Action countAnother)
         {
@@ -68,6 +69,23 @@ namespace SprinklersCounter.UI.ViewModels
         public Visibility NoSprinklersNoticeVisibility
         {
             get { return _result.TotalCount == 0 ? Visibility.Visible : Visibility.Collapsed; }
+        }
+
+        /// <summary>Last message of an action that could not be done (e.g. the sprinklers are in another project).</summary>
+        public string ErrorText
+        {
+            get { return _errorText; }
+            private set { if (SetProperty(ref _errorText, value)) OnPropertyChanged(nameof(ErrorVisibility)); }
+        }
+
+        public Visibility ErrorVisibility
+        {
+            get { return string.IsNullOrEmpty(_errorText) ? Visibility.Collapsed : Visibility.Visible; }
+        }
+
+        public void ShowError(string message)
+        {
+            ErrorText = message ?? string.Empty;
         }
 
         private void RequestClose()

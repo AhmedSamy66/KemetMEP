@@ -40,7 +40,5 @@ namespace SupportPlacing.Helpers
 
         public const int ProgressRepaintIntervalMs = 100;
         /// <summary>Same folder as the host log and the other add-ins' settings: %LOCALAPPDATA%\MEPPanel.</summary>
-        public const string PreferencesFolderName = "MEPPanel";
-        public const string PreferencesFileName = "SupportPlacing.settings";
     }
 }

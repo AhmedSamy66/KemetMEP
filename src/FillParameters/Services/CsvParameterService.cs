@@ -5,6 +5,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using FillParameters.Helpers;
 using FillParameters.Models;
+using KemetKit;
 
 namespace FillParameters.Services
 {
@@ -21,7 +22,7 @@ namespace FillParameters.Services
         {
             if (options.ParameterColumns == null || options.ParameterColumns.Count == 0)
             {
-                throw new FillParametersException("Tick at least one parameter column.");
+                throw new UserFacingException("Tick at least one parameter column.");
             }
 
             CsvTable table = CsvTableReader.ReadFile(options.FilePath);
@@ -29,7 +30,7 @@ namespace FillParameters.Services
             int idColumnIndex = table.IndexOfColumn(options.IdColumn);
             if (idColumnIndex < 0)
             {
-                throw new FillParametersException(string.Format("The column '{0}' is not in the CSV file (did the file change? press Reload).", options.IdColumn));
+                throw new UserFacingException(string.Format("The column '{0}' is not in the CSV file (did the file change? press Reload).", options.IdColumn));
             }
 
             var report = new FillReport { Title = "CSV" };
@@ -89,7 +90,7 @@ namespace FillParameters.Services
 
             if (selected.Count == 0)
             {
-                throw new FillParametersException("Nothing is selected in Revit. Select the elements first, or use \"Pick Elements & Fill\".");
+                throw new UserFacingException("Nothing is selected in Revit. Select the elements first, or use \"Pick Elements & Fill\".");
             }
 
             return selected;

@@ -1,8 +1,10 @@
 ﻿using System;
 using System.Diagnostics;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using FillParameters.Models;
 using FillParameters.Services;
+using KemetKit;
 
 namespace FillParameters.Handlers
 {
@@ -16,6 +18,13 @@ namespace FillParameters.Handlers
         private readonly RoomParameterService _roomService = new RoomParameterService();
         private readonly GuidParameterService _guidService = new GuidParameterService();
         private readonly CsvParameterService _csvService = new CsvParameterService();
+        private readonly Document _document;
+
+        /// <param name="document">The project the window was opened for: its link list and remembered values belong to it.</param>
+        public FillParametersHandler(Document document)
+        {
+            _document = document;
+        }
 
         public event Action<FillReport> Completed;
 
@@ -31,7 +40,7 @@ namespace FillParameters.Handlers
             {
                 report = FillReport.Cancelled(DescribeOperation(request));
             }
-            catch (FillParametersException ex)
+            catch (UserFacingException ex)
             {
                 report = FillReport.Failed(ex.Message);
             }
@@ -52,9 +61,15 @@ namespace FillParameters.Handlers
         {
             // The active document at this moment, not the one that was active when the window was opened.
             UIDocument uiDocument = application.ActiveUIDocument;
-            if (uiDocument == null)
+            if (!_document.IsValidObject)
             {
-                throw new FillParametersException("There is no active project document.");
+                throw new UserFacingException("The project this window was opened for is closed. Close the window.");
+            }
+
+            if (uiDocument == null || !uiDocument.Document.Equals(_document))
+            {
+                throw new UserFacingException("This window belongs to \"" + _document.Title
+                    + "\". Switch back to it, or close the window and click Fill Parameters in the active project.");
             }
 
             switch (request.Operation)
@@ -75,7 +90,7 @@ namespace FillParameters.Handlers
                     return _csvService.Fill(uiDocument, request.Csv, false);
 
                 default:
-                    throw new FillParametersException("Unknown operation: " + request.Operation);
+                    throw new UserFacingException("Unknown operation: " + request.Operation);
             }
         }
 

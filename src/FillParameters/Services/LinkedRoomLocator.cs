@@ -4,6 +4,7 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Architecture;
 using FillParameters.Models;
+using KemetKit;
 
 namespace FillParameters.Services
 {
@@ -55,7 +56,7 @@ namespace FillParameters.Services
             Document linkDocument = linkInstance == null ? null : linkInstance.GetLinkDocument();
             if (linkDocument == null)
             {
-                throw new FillParametersException(
+                throw new UserFacingException(
                     string.Format("The Revit link '{0}' was not found in the active project or is not loaded. Press Refresh and choose the link again.", linkDisplayName));
             }
 
@@ -68,7 +69,7 @@ namespace FillParameters.Services
 
             if (rooms.Count == 0)
             {
-                throw new FillParametersException(string.Format("The link '{0}' contains no placed rooms.", linkDisplayName));
+                throw new UserFacingException(string.Format("The link '{0}' contains no placed rooms.", linkDisplayName));
             }
 
             return new LinkedRoomLocator(linkInstance.GetTotalTransform().Inverse, rooms);

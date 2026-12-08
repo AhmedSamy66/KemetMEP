@@ -1,7 +1,10 @@
 ﻿namespace FillParameters.Models
 {
-    /// <summary>What the window remembers between sessions (see UserSettingsService).</summary>
-    internal sealed class FillParametersSettings
+    /// <summary>
+    /// What the window remembers between sessions, in %LOCALAPPDATA%\MEPPanel\FillParameters.settings (XML, KemetKit.UserSettingsFile).
+    /// Public with read/write properties: XmlSerializer needs that.
+    /// </summary>
+    public sealed class FillParametersUserSettings
     {
         public string LinkName { get; set; } = string.Empty;
 

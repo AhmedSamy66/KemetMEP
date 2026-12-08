@@ -27,7 +27,7 @@ another project is active is refused with a message.
 * One Undo reverts a whole run. A progress window shows the element being processed; *Cancel* keeps what is done so far.
 * At the end the window shows the counts (created, deleted, refreshed, skipped and why) and the errors, if any, under the cards.
   While a run is working the window is disabled and Revit does not take clicks in the model.
-* The last dialog values are remembered in `%LOCALAPPDATA%\MEPPanel\SupportPlacing.settings` (XML).
+* The last dialog values are remembered in `%LOCALAPPDATA%\MEPPanel\SupportPlacing.settings` (XML, `KemetKit.UserSettingsFile`).
 
 ### Rules of the layout
 * Element not longer than *Minimum length*: no support.
@@ -74,7 +74,7 @@ New: a modeless window (old: modal, closed by each run), one Undo per run, progr
 is editable, the dialog remembers its values. Removed: "Reverse Direction" (it was not used by any code path).
 
 ## Structure
-`Commands/` thin `IExternalCommand` (opens the window, one at a time) - `Handlers/` ExternalEvent handler that runs Create / Update - `UI/Views` (dialog + progress window, Kemet design system) - `UI/ViewModels` -
+`Commands/` thin `IExternalCommand` (opens the window, one at a time) - `Handlers/` ExternalEvent handler that runs Create / Update (base class from `src/Shared/Kit`) - `UI/Views` (dialog + progress window, Kemet design system) - `UI/ViewModels` -
 `Services/` Revit work (`Strategies/`: one class per kind of support) - `Models/` data - `Helpers/` constants, layout maths, parameter access.
 
 ## Test in Revit after a change

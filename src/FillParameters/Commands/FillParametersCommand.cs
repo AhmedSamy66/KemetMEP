@@ -2,6 +2,7 @@
 using System.Windows;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
+using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
 using FillParameters.Handlers;
 using FillParameters.Services;
@@ -40,24 +41,36 @@ namespace FillParameters.Commands
                 UIDocument uiDocument = uiApplication.ActiveUIDocument;
                 if (uiDocument == null)
                 {
-                    message = "Open a project first.";
-                    return Result.Failed;
+                    TaskDialog.Show("Fill Parameters", "Open a project first.");
+                    return Result.Cancelled;
                 }
 
                 // ExternalEvents must be created here, inside the command, where the Revit API context is valid.
-                var fillHandler = new FillParametersHandler();
-                var linkListHandler = new LinkListHandler();
+                Document document = uiDocument.Document;
+                var fillHandler = new FillParametersHandler(document);
+                var linkListHandler = new LinkListHandler(document);
 
                 var viewModel = new FillParametersViewModel(
-                    fillHandler,
-                    linkListHandler,
-                    RevitLinkService.GetLoadedLinkNames(uiDocument.Document),
-                    new UserSettingsService());
+                    fillHandler.TryRaise,
+                    () => linkListHandler.TryRaise(null),
+                    RevitLinkService.GetLoadedLinkNames(document));
+                fillHandler.Completed += viewModel.ShowFillResult;
+                linkListHandler.LinksLoaded += viewModel.ShowLinkNames;
 
                 var window = new FillParametersWindow(viewModel, uiApplication.MainWindowHandle);
+
+                // The window belongs to this project: it goes when the project is closed.
+                EventHandler<DocumentClosingEventArgs> onDocumentClosing = (sender, args) =>
+                {
+                    if (args.Document.Equals(document)) window.Close();
+                };
+                uiApplication.Application.DocumentClosing += onDocumentClosing;
+
                 window.Closed += (sender, args) =>
                 {
                     _openWindow = null;
+                    uiApplication.Application.DocumentClosing -= onDocumentClosing;
+                    viewModel.SaveUserSettings();
                     fillHandler.Dispose();
                     linkListHandler.Dispose();
                 };

@@ -4,6 +4,7 @@ using System.Linq;
 using Autodesk.Revit.DB;
 using SprinklersCounter.Helpers;
 using SprinklersCounter.Models;
+using KemetKit;
 
 namespace SprinklersCounter.Services
 {
@@ -22,7 +23,7 @@ namespace SprinklersCounter.Services
             Connector startConnector = PipeNetworkHelper.GetEndConnector(startPipe, direction);
             if (startConnector == null)
             {
-                throw new UserMessageException("The picked pipe has no connector at that end.");
+                throw new UserFacingException("The picked pipe has no connector at that end.");
             }
 
             var visited = new HashSet<ElementId> { startPipe.Id };

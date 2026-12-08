@@ -6,6 +6,7 @@ using Autodesk.Revit.UI;
 using Autodesk.Revit.UI.Selection;
 using FillParameters.Helpers;
 using FillParameters.Models;
+using KemetKit;
 
 namespace FillParameters.Services
 {
@@ -26,7 +27,7 @@ namespace FillParameters.Services
             ValidateParameterNames(options);
             if (string.IsNullOrWhiteSpace(options.LinkName))
             {
-                throw new FillParametersException("Select the architectural link first.");
+                throw new UserFacingException("Select the architectural link first.");
             }
 
             Document document = uiDocument.Document;
@@ -213,7 +214,7 @@ namespace FillParameters.Services
         {
             if (string.IsNullOrWhiteSpace(options.RoomNameParameter) || string.IsNullOrWhiteSpace(options.RoomNumberParameter))
             {
-                throw new FillParametersException("Enter the parameter names for the room name and the room number.");
+                throw new UserFacingException("Enter the parameter names for the room name and the room number.");
             }
         }
     }

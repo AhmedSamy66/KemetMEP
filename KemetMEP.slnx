@@ -27,15 +27,28 @@
     <File Path="src/Shared/Common/DirectContext3D/CameraSnapshot.cs" />
     <File Path="src/Shared/Common/DirectContext3D/CursorTooltip.cs" />
     <File Path="src/Shared/Common/DirectContext3D/Dc3DEngine.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/Dc3DHit.cs" />
     <File Path="src/Shared/Common/DirectContext3D/Dc3DNative.cs" />
     <File Path="src/Shared/Common/DirectContext3D/Dc3DOptions.cs" />
     <File Path="src/Shared/Common/DirectContext3D/Dc3DRegistry.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/Dc3DRender.cs" />
     <File Path="src/Shared/Common/DirectContext3D/Dc3DServerBase.cs" />
     <File Path="src/Shared/Common/DirectContext3D/Dc3DTheme.cs" />
     <File Path="src/Shared/Common/DirectContext3D/Dc3DTool.cs" />
     <File Path="src/Shared/Common/DirectContext3D/DrawBatch.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/IDc3DSession.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/InputEvt.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/InputKind.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/OutlineBuilder.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/PointShape.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/PolygonShape.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/PolylineShape.cs" />
     <File Path="src/Shared/Common/DirectContext3D/RayMath.cs" />
-    <File Path="src/Shared/Common/DirectContext3D/ScreenHit.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/RenderGuard.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/RingShape.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/ScreenHits.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/ScreenShape.cs" />
+    <File Path="src/Shared/Common/DirectContext3D/SegmentShape.cs" />
     <File Path="src/Shared/Common/DirectContext3D/ViewCameras.cs" />
   </Folder>
   <Folder Name="/src/Shared/Design/">
@@ -44,6 +57,11 @@
     <File Path="src/Shared/Design/Palette.Dark.xaml" />
     <File Path="src/Shared/Design/Palette.Light.xaml" />
     <File Path="src/Shared/Design/Tokens.xaml" />
+  </Folder>
+  <Folder Name="/src/Shared/Kit/">
+    <File Path="src/Shared/Kit/ExternalEventHandlerBase.cs" />
+    <File Path="src/Shared/Kit/UserFacingException.cs" />
+    <File Path="src/Shared/Kit/UserSettingsFile.cs" />
   </Folder>
   <Folder Name="/src/Shared/Mvvm/">
     <File Path="src/Shared/Mvvm/RelayCommand.cs" />

@@ -1,57 +1,49 @@
 ﻿using System;
 using Autodesk.Revit.UI;
-using SprinklersCounter.Models;
+using KemetKit;
+using SprinklersCounter.Services;
 
 namespace SprinklersCounter.Handlers
 {
     /// <summary>
-    /// Lets the modeless result window ask Revit to do something. A modeless window runs outside any Revit API context, so its buttons
-    /// <see cref="Post"/> the work here and Revit runs it a moment later, in a valid API context (ExternalEvent).
-    /// Only the last posted request is kept: a second click before Revit got to the first replaces it.
+    /// Lets the modeless result window ask Revit to do something: its buttons <see cref="Post"/> the work here and Revit runs it a moment
+    /// later, in a valid API context (ExternalEvent). Only the last posted request is kept.
+    /// One instance for the whole session (this add-in is a start-with-Revit module and its window is opened by the arrows tool,
+    /// not by a command), created in OnStartup - the only difference from the per-window handlers of the other add-ins.
     /// </summary>
-    internal sealed class ExternalRequestHandler : IExternalEventHandler
+    internal sealed class ExternalRequestHandler : ExternalEventHandlerBase<Action<UIApplication>>
     {
-        public static readonly ExternalRequestHandler Instance = new ExternalRequestHandler();
-
-        private const string DialogTitle = "Sprinklers counter";
-
-        private readonly object _sync = new object();
-        private ExternalEvent _externalEvent;
-        private Action<UIApplication> _pendingWork;
+        private static ExternalRequestHandler _instance;
 
         private ExternalRequestHandler()
         {
         }
 
         /// <summary>Call once, from OnStartup (the event can only be created in a Revit API context).</summary>
-        public void Initialize()
+        public static void Initialize()
         {
-            if (_externalEvent == null) _externalEvent = ExternalEvent.Create(this);
+            if (_instance == null) _instance = new ExternalRequestHandler();
         }
 
-        public void Shutdown()
+        public static void Shutdown()
         {
-            if (_externalEvent == null) return;
-            _externalEvent.Dispose();
-            _externalEvent = null;
+            if (_instance == null) return;
+            _instance.Dispose();
+            _instance = null;
         }
 
-        public void Post(Action<UIApplication> work)
+        /// <summary>Queues work for Revit; a message tells the user when Revit refused it.</summary>
+        public static void Post(Action<UIApplication> work)
         {
-            if (_externalEvent == null) return;
-
-            lock (_sync) { _pendingWork = work; }
-            _externalEvent.Raise();
-        }
-
-        public void Execute(UIApplication application)
-        {
-            Action<UIApplication> work;
-            lock (_sync)
+            if (_instance == null) return;
+            if (!_instance.TryRaise(work))
             {
-                work = _pendingWork;
-                _pendingWork = null;
+                SprinklerCountWindowService.ShowError("Revit is busy. Finish the current command (Esc) and try again.");
             }
+        }
+
+        protected override void HandleRequest(UIApplication application, Action<UIApplication> work)
+        {
             if (work == null) return;
 
             try
@@ -62,19 +54,14 @@ namespace SprinklersCounter.Handlers
             {
                 // Esc in a pick: the user is done, nothing to report
             }
-            catch (UserMessageException ex)
+            catch (UserFacingException ex)
             {
-                TaskDialog.Show(DialogTitle, ex.Message);
+                SprinklerCountWindowService.ShowError(ex.Message);
             }
             catch (Exception ex)
             {
-                TaskDialog.Show(DialogTitle, ex.Message);
+                SprinklerCountWindowService.ShowError(ex.Message);
             }
-        }
-
-        public string GetName()
-        {
-            return "Sprinklers counter request";
         }
     }
 }

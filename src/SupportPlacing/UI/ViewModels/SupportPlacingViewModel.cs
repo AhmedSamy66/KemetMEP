@@ -8,13 +8,15 @@ using KemetUI.Mvvm;
 using SupportPlacing.Models;
 using SupportPlacing.Services;
 using Visibility = System.Windows.Visibility;
+using KemetKit;
 
 namespace SupportPlacing.UI.ViewModels
 {
     /// <summary>The state and rules of the main (modeless) window. The window only binds to it.</summary>
     internal sealed class SupportPlacingViewModel : ViewModelBase
     {
-        private readonly UserPreferencesService _preferencesService = new UserPreferencesService();
+        private readonly UserSettingsFile<SupportPlacingUserSettings> _userSettingsFile =
+            new UserSettingsFile<SupportPlacingUserSettings>("SupportPlacing");
         private readonly Func<RunRequest, bool> _requestRun;
         private bool _isBusy;
         private string _resultTitle;
@@ -60,7 +62,7 @@ namespace SupportPlacing.UI.ViewModels
             CreateCommand = new RelayCommand(() => Accept(RunMode.Create));
             UpdateCommand = new RelayCommand(() => Accept(RunMode.Update));
 
-            ApplyPreferences(_preferencesService.Load());
+            ApplyUserSettings(_userSettingsFile.Load());
         }
 
         // ------------------------------------------------------------ run state and result
@@ -196,7 +198,7 @@ namespace SupportPlacing.UI.ViewModels
                 return;
             }
 
-            SavePreferences();
+            SaveUserSettings();
             StatusText = null;
             ResultText = null;
             IsBusy = true;
@@ -356,7 +358,7 @@ namespace SupportPlacing.UI.ViewModels
         }
 
         // ------------------------------------------------------------ preferences
-        private void ApplyPreferences(UserPreferences saved)
+        private void ApplyUserSettings(SupportPlacingUserSettings saved)
         {
             if (saved == null) return;
 
@@ -388,9 +390,9 @@ namespace SupportPlacing.UI.ViewModels
             _selectedOnly = !saved.AllElements;
         }
 
-        public void SavePreferences()
+        public void SaveUserSettings()
         {
-            UserPreferences preferences = new UserPreferences();
+            SupportPlacingUserSettings preferences = new SupportPlacingUserSettings();
             preferences.Family = SelectedFamily != null ? SelectedFamily.Display : null;
             preferences.CategoryIndex = CategoryIndex;
             preferences.DistanceFrom = DistanceFromText;
@@ -411,7 +413,7 @@ namespace SupportPlacing.UI.ViewModels
             preferences.MinDegree = MinDegreeText;
             preferences.MaxDegree = MaxDegreeText;
             preferences.AllElements = AllElements;
-            _preferencesService.Save(preferences);
+            _userSettingsFile.Save(preferences);
         }
     }
 }

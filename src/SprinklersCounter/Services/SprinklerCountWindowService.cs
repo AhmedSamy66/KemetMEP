@@ -2,6 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using Autodesk.Revit.UI;
 using SprinklersCounter.Models;
 using SprinklersCounter.UI.ViewModels;
 using SprinklersCounter.UI.Views;
@@ -14,6 +15,8 @@ namespace SprinklersCounter.Services
     /// </summary>
     internal static class SprinklerCountWindowService
     {
+        private const string ErrorDialogTitle = "Sprinklers counter";
+
         private static SprinklerCountWindow _window;
 
         /// <summary>True when the window is open (it was brought to the front, nothing else should start).</summary>
@@ -43,6 +46,21 @@ namespace SprinklersCounter.Services
             }
 
             _window.Activate();
+        }
+
+        /// <summary>Something the user has to know (or fix): inline in the open window, as in every window of the tab; a TaskDialog only when no window is open.</summary>
+        public static void ShowError(string message)
+        {
+            SprinklerCountViewModel viewModel = _window != null ? _window.DataContext as SprinklerCountViewModel : null;
+            if (viewModel != null)
+            {
+                viewModel.ShowError(message);
+                _window.Activate();
+            }
+            else
+            {
+                TaskDialog.Show(ErrorDialogTitle, message);
+            }
         }
 
         public static void Close()

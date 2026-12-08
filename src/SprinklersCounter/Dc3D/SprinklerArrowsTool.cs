@@ -6,6 +6,7 @@ using Autodesk.Revit.UI;
 using Kemet.Dc3D;
 using SprinklersCounter.Models;
 using SprinklersCounter.Services;
+using KemetKit;
 
 namespace SprinklersCounter.Dc3D
 {
@@ -123,14 +124,14 @@ namespace SprinklersCounter.Dc3D
             {
                 // Esc in the "Count another" pipe pick: the user is done
             }
-            catch (UserMessageException ex)
+            catch (UserFacingException ex)
             {
-                TaskDialog.Show(ToolTitle, ex.Message);
+                SprinklerCountWindowService.ShowError(ex.Message);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine("[Dc3D] SprinklersCounter OnClick: " + ex);
-                TaskDialog.Show(ToolTitle, ex.Message);
+                SprinklerCountWindowService.ShowError(ex.Message);
             }
         }
     }

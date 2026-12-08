@@ -1,7 +1,10 @@
 namespace SupportPlacing.Models
 {
-    /// <summary>The last values typed in the dialog (kept per Windows user, see UserPreferencesService).</summary>
-    public sealed class UserPreferences
+    /// <summary>
+    /// The last values typed in the window, in %LOCALAPPDATA%\MEPPanel\SupportPlacing.settings (XML, KemetKit.UserSettingsFile).
+    /// Public with read/write properties: XmlSerializer needs that.
+    /// </summary>
+    public sealed class SupportPlacingUserSettings
     {
         public string Family { get; set; }
         public int CategoryIndex { get; set; }

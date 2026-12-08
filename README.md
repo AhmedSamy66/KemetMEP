@@ -11,7 +11,8 @@ KemetMEP/
   installer\KemetMEP.iss        Inno Setup script (do not run by hand)
   src\
     MEPPanel\                host add-in: ribbon tab + the only .addin manifest
-    Shared\                  Kemet design system (Design, UI, Mvvm) + shared source (Common\DirectContext3D), linked into the add-ins
+    Shared\                  Kemet design system (Design, UI, Mvvm), add-in kit (Kit) + shared source (Common\DirectContext3D),
+                             linked into the add-ins
     <AddinName>\             one folder per stand-alone add-in (DLL only)
   docs\                     user guides (for example the MEP Wizard illustrated guide)
 ```
@@ -73,4 +74,15 @@ not remove them on uninstall (only the log).
 | `%LOCALAPPDATA%\MEPPanel\SupportPlacing.settings` | Hangers (SupportPlacing) |
 | `%APPDATA%\MepWizard\settings.xml` | MEP Wizard (older location, kept so existing settings survive) |
 
-A new add-in that needs a settings file puts it in `%LOCALAPPDATA%\MEPPanel\<AddinName>.settings`.
+A new add-in that needs a settings file puts it in `%LOCALAPPDATA%\MEPPanel\<AddinName>.settings`, through `KemetKit.UserSettingsFile<T>`
+(XML; FillParameters and Hangers use it).
+
+## Add-in kit (`src\Shared\Kit`, namespace `KemetKit`)
+
+Linked as source into every add-in that sets `UseKemetDesign`, like the design system, so every add-in does these the same way:
+
+| Type | Use |
+|---|---|
+| `ExternalEventHandlerBase<TRequest>` | base of every ExternalEvent handler: a window hands a request to `TryRaise`, `HandleRequest` runs in Revit's API context |
+| `UserFacingException` | something the user has to fix; its message is shown as it is (inline in the window, a TaskDialog only when there is no window) |
+| `UserSettingsFile<T>` | remembered values in `%LOCALAPPDATA%\MEPPanel\<name>.settings` (XML); never fails the add-in |

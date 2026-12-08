@@ -3,6 +3,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using FillParameters.Helpers;
 using FillParameters.Models;
+using KemetKit;
 
 namespace FillParameters.Services
 {
@@ -16,7 +17,7 @@ namespace FillParameters.Services
         {
             if (string.IsNullOrWhiteSpace(options.ParameterName))
             {
-                throw new FillParametersException("Enter the parameter name for the GUID.");
+                throw new UserFacingException("Enter the parameter name for the GUID.");
             }
 
             Document document = uiDocument.Document;

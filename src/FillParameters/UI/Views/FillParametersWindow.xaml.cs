@@ -31,7 +31,6 @@ namespace FillParameters.UI.Views
             };
 
             Closing += OnClosing;
-            Closed += (sender, args) => _viewModel.SaveSettings();
         }
 
         private void OnClosing(object sender, CancelEventArgs e)
