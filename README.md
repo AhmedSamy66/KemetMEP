@@ -71,7 +71,7 @@ not remove them on uninstall (only the log).
 | `%LOCALAPPDATA%\MEPPanel\theme.txt` | every window (Kemet design system): Auto / Light / Dark, shared by the whole tab |
 | `%LOCALAPPDATA%\MEPPanel\MEPPanel.log` | the host (removed by the uninstaller) |
 | `%LOCALAPPDATA%\MEPPanel\FillParameters.settings` | FillParameters |
-| `%LOCALAPPDATA%\MEPPanel\SupportPlacing.settings` | Hangers (SupportPlacing) |
+| `%LOCALAPPDATA%\MEPPanel\Hangers.settings` | Hangers |
 | `%LOCALAPPDATA%\MEPPanel\Cantilever.settings` | Cantilever |
 | `%APPDATA%\MepWizard\settings.xml` | MEP Wizard (older location, kept so existing settings survive) |
 

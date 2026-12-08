@@ -31,7 +31,7 @@ namespace MEPPanel.Ribbon
                 Cmd("Btn22", PanelId.Create, "End Edit", "AutomateTaging", "AutomateTaging.UnRegisterUpdaterCommand", "tag.png")
                     .Disabled().SeparatorBelow(),
                 Cmd("Btn23", PanelId.Create, "Riser Diagram", "RiserDiagram", "RiserDiagram.Main", "diagram.png"),
-                Cmd("Btn24", PanelId.Create, "Hangers", "SupportPlacing", "SupportPlacing.Commands.SupportPlacingCommand", "drill.png"),
+                Cmd("Btn24", PanelId.Create, "Hangers", "Hangers", "Hangers.Commands.HangersCommand", "drill.png"),
                 Cmd("Btn25", PanelId.Create, "Cantilever", "Cantilever", "Cantilever.Commands.CantileverCommand", "drill.png"),
                 Cmd("Btn26", PanelId.Create, "HVAC Room\nShopDrawing", "HVACRoomShopDrawing", "HVACRoomShopDrawing.Main", "chat.png"),
                 Cmd("Btn27", PanelId.Create, "Sheet Creation", "SheetCreation", "SheetCreation.Main", "sheets.png"),
