@@ -1,11 +1,9 @@
 using System;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using SupportPlacing.Helpers;
+using KemetKit;
 using SupportPlacing.Models;
 using SupportPlacing.Services;
-using SupportPlacing.UI.Views;
-using KemetKit;
 
 namespace SupportPlacing.Handlers
 {
@@ -15,6 +13,8 @@ namespace SupportPlacing.Handlers
     /// </summary>
     internal sealed class SupportRunHandler : ExternalEventHandlerBase<RunRequest>
     {
+        private const string DialogTitle = "Hangers";
+
         private readonly Document _document;
 
         /// <param name="document">The project the window was opened for: its family and link lists belong to it.</param>
@@ -61,23 +61,9 @@ namespace SupportPlacing.Handlers
 
         private static RunReport RunWithProgress(UIApplication application, UIDocument uiDocument, RunRequest request)
         {
-            IntPtr revitWindow = application.MainWindowHandle;
-            ProgressWindow progress = new ProgressWindow(revitWindow);
-            progress.Show();
-            // The run pumps window messages for the progress bar and Cancel: without this, clicks in the model would reach Revit
-            // while the transaction is open.
-            RevitWindowHelper.SetInputEnabled(revitWindow, false);
-            try
-            {
-                SupportRunService runService = new SupportRunService(uiDocument, request.Settings);
-                return runService.Run(request.Mode, progress);
-            }
-            finally
-            {
-                // Revit first, then close: closing an owned window while its owner is disabled would send the focus to another application.
-                RevitWindowHelper.SetInputEnabled(revitWindow, true);
-                progress.CloseWhenDone();
-            }
+            // Progress window + Cancel, Revit's main window disabled while the run works: the kit's one way to do it.
+            SupportRunService runService = new SupportRunService(uiDocument, request.Settings);
+            return ProgressRun.Run(application.MainWindowHandle, DialogTitle, "Element", progress => runService.Run(request.Mode, progress));
         }
     }
 }

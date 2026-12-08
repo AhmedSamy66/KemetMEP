@@ -37,8 +37,5 @@ namespace SupportPlacing.Helpers
         public const int LineReferenceSuffixLength = 8;
         public const string SurfaceReferenceSuffix = ":SURFACE";
         public const string SecondSurfaceReferenceSuffix = "49:SURFACE";
-
-        public const int ProgressRepaintIntervalMs = 100;
-        /// <summary>Same folder as the host log and the other add-ins' settings: %LOCALAPPDATA%\MEPPanel.</summary>
     }
 }
