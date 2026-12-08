@@ -24,7 +24,9 @@ namespace SupportPlacing.Services
 
             if (targets.Count == 0)
             {
-                _context.Report.Notes.Add("No element matched the chosen category and filters.");
+                _context.Report.Notes.Add(_context.Settings.SelectedOnly
+                    ? "No selected element matched the chosen category and filters. Select the elements in Revit (the window can stay open) and click Create again."
+                    : "No element matched the chosen category and filters.");
                 return;
             }
 

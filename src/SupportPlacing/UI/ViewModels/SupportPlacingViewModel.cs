@@ -11,10 +11,14 @@ using Visibility = System.Windows.Visibility;
 
 namespace SupportPlacing.UI.ViewModels
 {
-    /// <summary>The state and rules of the main dialog. The window only binds to it.</summary>
+    /// <summary>The state and rules of the main (modeless) window. The window only binds to it.</summary>
     internal sealed class SupportPlacingViewModel : ViewModelBase
     {
         private readonly UserPreferencesService _preferencesService = new UserPreferencesService();
+        private readonly Func<RunRequest, bool> _requestRun;
+        private bool _isBusy;
+        private string _resultTitle;
+        private string _resultText;
 
         private FamilyItem _selectedFamily;
         private LinkItem _selectedLink;
@@ -44,8 +48,10 @@ namespace SupportPlacing.UI.ViewModels
         private string _minDegreeText = "0";
         private string _maxDegreeText = "45";
 
-        public SupportPlacingViewModel(IList<FamilyItem> families, IList<LinkItem> links)
+        /// <param name="requestRun">Queues a run for Revit (the ExternalEvent handler); false when Revit refused it.</param>
+        public SupportPlacingViewModel(IList<FamilyItem> families, IList<LinkItem> links, Func<RunRequest, bool> requestRun)
         {
+            _requestRun = requestRun;
             Families = families;
             Links = links;
             if (families.Count > 0) _selectedFamily = families[0];
@@ -57,12 +63,26 @@ namespace SupportPlacing.UI.ViewModels
             ApplyPreferences(_preferencesService.Load());
         }
 
-        // ------------------------------------------------------------ result
-        /// <summary>Raised when the dialog should close; true = a run was requested.</summary>
-        public event Action<bool> CloseRequested;
+        // ------------------------------------------------------------ run state and result
+        /// <summary>A run is queued or working: the window is disabled and can not be closed.</summary>
+        public bool IsBusy
+        {
+            get { return _isBusy; }
+            private set { if (SetProperty(ref _isBusy, value)) OnPropertyChanged(nameof(IsIdle)); }
+        }
 
-        public SupportSettings Settings { get; private set; }
-        public RunMode Mode { get; private set; }
+        public bool IsIdle { get { return !_isBusy; } }
+
+        /// <summary>Counts of the last run, shown in the window (it stays open, so there is no report dialog).</summary>
+        public string ResultTitle { get { return _resultTitle; } private set { SetProperty(ref _resultTitle, value); } }
+
+        public string ResultText
+        {
+            get { return _resultText; }
+            private set { if (SetProperty(ref _resultText, value)) OnPropertyChanged(nameof(ResultVisibility)); }
+        }
+
+        public Visibility ResultVisibility { get { return ShowWhen(!string.IsNullOrEmpty(_resultText)); } }
 
         public ICommand CreateCommand { get; private set; }
         public ICommand UpdateCommand { get; private set; }
@@ -177,15 +197,28 @@ namespace SupportPlacing.UI.ViewModels
             }
 
             SavePreferences();
-            Settings = settings;
-            Mode = mode;
-            RaiseCloseRequested(true);
+            StatusText = null;
+            ResultText = null;
+            IsBusy = true;
+
+            RunRequest request = new RunRequest(mode, settings);
+            if (_requestRun == null || !_requestRun(request))
+            {
+                IsBusy = false;
+                StatusText = "Revit is busy. Finish the current command (Esc) and try again.";
+            }
         }
 
-        private void RaiseCloseRequested(bool accepted)
+        /// <summary>Called by the run handler (on Revit's thread, which is also the window's) when a run is over.</summary>
+        public void ShowRunResult(RunRequest request, RunReport report, string error)
         {
-            Action<bool> handler = CloseRequested;
-            if (handler != null) handler(accepted);
+            IsBusy = false;
+            StatusText = error;
+            if (report != null)
+            {
+                ResultTitle = request.Mode == RunMode.Create ? "Create finished" : "Update finished";
+                ResultText = report.ToText(request.Mode);
+            }
         }
 
         private static bool TryParse(string text, out double value)
@@ -355,7 +388,7 @@ namespace SupportPlacing.UI.ViewModels
             _selectedOnly = !saved.AllElements;
         }
 
-        private void SavePreferences()
+        public void SavePreferences()
         {
             UserPreferences preferences = new UserPreferences();
             preferences.Family = SelectedFamily != null ? SelectedFamily.Display : null;

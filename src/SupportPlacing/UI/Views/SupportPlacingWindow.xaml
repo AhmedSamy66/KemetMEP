@@ -12,6 +12,8 @@
       Layout: one card per meaning, like the GroupBoxes of the old dialog (Source / Spacing / Range of dimensions /
       Range for one support / Slope or Degree range), two cards per row so the whole dialog is visible without scrolling.
       Groups that do not apply to the chosen category are hidden, not disabled.
+      Modeless: Revit stays usable while the window is open (change the selection, then Create again); the result of
+      the last run is shown at the bottom of the content.
     -->
     <Window.Resources>
         <ResourceDictionary>
@@ -39,7 +41,7 @@
         </Border>
 
         <!-- ============================================================ content (scrolls only on very small screens) -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" IsEnabled="{Binding IsIdle}">
             <Grid Margin="{DynamicResource Thickness.Page}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -51,6 +53,7 @@
                     <RowDefinition Height="16"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="16"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
@@ -253,6 +256,15 @@
                         <TextBlock Grid.Row="2" Grid.Column="2" Style="{DynamicResource Text.Muted}" Margin="8,0,0,0" VerticalAlignment="Center" Text="°"/>
                     </Grid>
                 </Border>
+
+                <!-- result of the last run (the window stays open, so it is shown here instead of a report dialog) -->
+                <Border Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Style="{DynamicResource InfoBar.Info}" Margin="0,16,0,0"
+                        Visibility="{Binding ResultVisibility}">
+                    <StackPanel>
+                        <TextBlock Style="{DynamicResource Text.Heading}" Text="{Binding ResultTitle}"/>
+                        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding ResultText}"/>
+                    </StackPanel>
+                </Border>
             </Grid>
         </ScrollViewer>
 
@@ -265,7 +277,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <DockPanel Grid.Row="0" LastChildFill="False">
+                <DockPanel Grid.Row="0" LastChildFill="False" IsEnabled="{Binding IsIdle}">
                     <!-- Which elements Create works on; Update always checks every element of the category. -->
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center"
                                 ToolTip="Applies to Create. Update always checks every element of the category.">
@@ -281,7 +293,7 @@
                     <Button DockPanel.Dock="Right" Margin="{DynamicResource Thickness.ButtonGap}" Content="Update"
                             Command="{Binding UpdateCommand}"
                             ToolTip="Add supports to new elements, replace supports of moved elements, delete supports of deleted elements"/>
-                    <Button DockPanel.Dock="Right" Content="Cancel" IsCancel="True"/>
+                    <Button DockPanel.Dock="Right" Content="Close" IsCancel="True" Click="CloseButton_Click"/>
                 </DockPanel>
 
                 <TextBlock Grid.Row="1" Style="{DynamicResource Text.Danger}" Margin="0,8,0,0" TextWrapping="Wrap"

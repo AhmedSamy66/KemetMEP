@@ -16,12 +16,17 @@ The dialog keeps the groups of the old one, as cards: *Source*, *Spacing*, *Rang
 (*Max gap between pipes* only with double pipes). *Create on* (selected / all elements) sits next to the buttons.
 
 Open a 3D view (not perspective) in which the slabs are visible, click **Hangers**, choose the family type and the category, then **Create** or **Update**.
+The window is **modeless**: Revit stays usable while it is open, so you can change the selection (or the view) and click Create again
+without closing it. Clicking **Hangers** again brings the open window to the front instead of opening a second one. The window belongs
+to the project it was opened in (its family and link lists come from there): it closes with that project, and a run asked for while
+another project is active is refused with a message.
 * **Create**: supports on the selected elements (or every element of the category, see *Elements*).
 * **Update**: always checks every element of the category. New elements get supports, supports of deleted elements are deleted,
   supports of elements that moved (in plan, or up / down) are replaced, gaps longer than *Max spacing* are filled, and the size /
   insulation / slope parameters of the remaining supports are refreshed.
 * One Undo reverts a whole run. A progress window shows the element being processed; *Cancel* keeps what is done so far.
-* At the end a Revit dialog reports the counts (created, deleted, refreshed, skipped and why) and the errors, if any.
+* At the end the window shows the counts (created, deleted, refreshed, skipped and why) and the errors, if any, under the cards.
+  While a run is working the window is disabled and Revit does not take clicks in the model.
 * The last dialog values are remembered in `%LOCALAPPDATA%\MEPPanel\SupportPlacing.settings` (XML).
 
 ### Rules of the layout
@@ -65,11 +70,11 @@ Fixed:
 * Errors (missing parameter, no 3D view, bad number, first plan view being a template) crashed or failed silently; they are reported now.
 * Parameters of the MEP elements and the "Generic Models" category were read by their English names.
 
-New: one Undo per run, progress + Cancel, a final report, Update also handles double pipes, the double-pipe distance (old: fixed 4 ft)
+New: a modeless window (old: modal, closed by each run), one Undo per run, progress + Cancel, a result summary, Update also handles double pipes, the double-pipe distance (old: fixed 4 ft)
 is editable, the dialog remembers its values. Removed: "Reverse Direction" (it was not used by any code path).
 
 ## Structure
-`Commands/` thin `IExternalCommand` - `UI/Views` (dialog + progress window, Kemet design system) - `UI/ViewModels` -
+`Commands/` thin `IExternalCommand` (opens the window, one at a time) - `Handlers/` ExternalEvent handler that runs Create / Update - `UI/Views` (dialog + progress window, Kemet design system) - `UI/ViewModels` -
 `Services/` Revit work (`Strategies/`: one class per kind of support) - `Models/` data - `Helpers/` constants, layout maths, parameter access.
 
 ## Test in Revit after a change
@@ -78,4 +83,6 @@ is editable, the dialog remembers its values. Removed: "Reverse Direction" (it w
 3. Double pipes in particular (the second pipe is found geometrically), and that supports are locked (move a pipe: the support follows).
 4. A linked model: supports are created at the right place, not locked.
 5. Cancel in the middle of a long run, then one Undo.
-6. The dialog in Light and Dark: switch the category and check that only its groups show (slope or degree range, max gap between pipes).
+6. Modeless: with the window open, select other elements in Revit and Create again; click Hangers again (the open window comes to the
+   front); switch to another open project and click Create (refused with a message); close the project (the window closes).
+7. The dialog in Light and Dark: switch the category and check that only its groups show (slope or degree range, max gap between pipes).
