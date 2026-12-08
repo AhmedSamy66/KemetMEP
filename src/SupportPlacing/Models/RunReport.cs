@@ -13,7 +13,7 @@ namespace SupportPlacing.Models
         public int CreatedCount { get; set; }
         public int DeletedCount { get; set; }
         public int RefreshedCount { get; set; }
-        /// <summary>Positions skipped because there is no slab above.</summary>
+        /// <summary>Positions skipped because there is no slab above (double pipes: or no second pipe beside the first one there).</summary>
         public int NoSlabCount { get; set; }
         public int FilteredCount { get; set; }
         public int NoSisterCount { get; set; }
@@ -46,7 +46,7 @@ namespace SupportPlacing.Models
                 text.AppendLine("Supports deleted: " + DeletedCount);
                 text.AppendLine("Supports refreshed (new size / insulation / slope): " + RefreshedCount);
             }
-            if (NoSlabCount > 0) text.AppendLine("Positions skipped (no slab above): " + NoSlabCount);
+            if (NoSlabCount > 0) text.AppendLine("Positions skipped (no slab above, or for double pipes no second pipe there): " + NoSlabCount);
             if (FilteredCount > 0) text.AppendLine("Elements skipped by the filters: " + FilteredCount);
             if (TooShortCount > 0) text.AppendLine("Elements not longer than the minimum length: " + TooShortCount);
             if (NoSisterCount > 0) text.AppendLine("Pipes without a sister pipe: " + NoSisterCount);

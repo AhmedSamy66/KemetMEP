@@ -62,8 +62,10 @@ namespace SupportPlacing.Commands
 
         private static RunReport RunWithProgress(UIApplication uiApplication, UIDocument uiDocument, SupportPlacingViewModel viewModel)
         {
-            ProgressWindow progress = new ProgressWindow(uiApplication.MainWindowHandle);
+            IntPtr revitWindow = uiApplication.MainWindowHandle;
+            ProgressWindow progress = new ProgressWindow(revitWindow);
             progress.Show();
+            RevitWindowHelper.SetInputEnabled(revitWindow, false);
             try
             {
                 SupportRunService runService = new SupportRunService(uiDocument, viewModel.Settings);
@@ -71,6 +73,8 @@ namespace SupportPlacing.Commands
             }
             finally
             {
+                // Revit first, then close: closing an owned window while its owner is disabled would send the focus to another application.
+                RevitWindowHelper.SetInputEnabled(revitWindow, true);
                 progress.CloseWhenDone();
             }
         }

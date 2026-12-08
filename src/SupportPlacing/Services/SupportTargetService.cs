@@ -104,8 +104,11 @@ namespace SupportPlacing.Services
             return targets;
         }
 
-        /// <summary>Applies the filters; for double pipes it also finds the candidate sister pipes.</summary>
-        public List<SupportTarget> SelectTargets(List<SupportTarget> allTargets)
+        /// <summary>
+        /// Applies the filters; for double pipes it also finds the candidate sister pipes.
+        /// <paramref name="pipesWithSupports"/> (Update only): ids of pipes that already own supports.
+        /// </summary>
+        public List<SupportTarget> SelectTargets(List<SupportTarget> allTargets, ICollection<int> pipesWithSupports = null)
         {
             SupportSettings settings = _context.Settings;
             List<SupportTarget> selected = new List<SupportTarget>();
@@ -132,9 +135,17 @@ namespace SupportPlacing.Services
                 pipesOnLevel.Add(target);
             }
 
-            // Every pair is handled once, from the first pipe of the pair (same rule as the old add-in).
+            // Every pair is handled once, from the first pipe of the pair (same rule as the old add-in), so the order decides
+            // which pipe of a pair owns the support. It must be the same in every run, otherwise Update would take the other
+            // pipe as the owner and place a second support next to the existing one. Pipes that already own supports come
+            // first (that keeps pairs made by Create - also by the old add-in - as they are), then the order of the element ids.
+            List<SupportTarget> ordered = allTargets
+                .OrderBy(target => pipesWithSupports != null && pipesWithSupports.Contains(target.SourceElementId) ? 0 : 1)
+                .ThenBy(target => target.SourceElementId)
+                .ToList();
+
             HashSet<int> alreadyHandled = new HashSet<int>();
-            foreach (SupportTarget target in allTargets)
+            foreach (SupportTarget target in ordered)
             {
                 if (!SupportFilterHelper.PassesFilters(target, settings)) { _context.Report.FilteredCount++; continue; }
                 if (target.Length <= settings.MinLength) { _context.Report.TooShortCount++; continue; }

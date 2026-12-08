@@ -46,6 +46,24 @@ Locking a support to its element uses the family's reference geometry: the stabl
 `3:LINEAR`, and is turned into the reference planes `:SURFACE` / `49:SURFACE` (see `Services/AlignmentLockService.cs`). A family
 built differently places supports but reports them as *not locked*.
 
+## Compared with the old add-in (`SupportPlacing 2022`, `wpfMain.xaml.cs`)
+Same: the four categories, the layout rules (ends / max spacing / one-support range), the filters and their defaults, the rod offsets,
+the "host on the farther slab, shorten the other rod" rule, the family parameters, the plan + section alignment lock.
+
+Fixed:
+* Double pipes: the parallel test used a tolerance of `Math.Pow(1, -8)` = 1, so pipes up to ~45° apart counted as parallel. Now 0.5°.
+* Sloped elements: the side direction was not normalized, so the rods came out too close to the element.
+* Update deleted the supports of elements of *another* category that use the same family type.
+* Update kept a support only if it was within 0.00001 ft (ducts / trays) or D/4 (pipes) of the element axis in 3D, but a support sits on
+  the slab, so in practice it deleted and re-created every support. Now a support is kept when it is on the axis **in plan** and its
+  distance to the slab is unchanged; it is then only refreshed.
+* Linked models: the link transform was ignored, the selection only looked at host elements, and locking failed silently.
+* Errors (missing parameter, no 3D view, bad number, first plan view being a template) crashed or failed silently; they are reported now.
+* Parameters of the MEP elements and the "Generic Models" category were read by their English names.
+
+New: one Undo per run, progress + Cancel, a final report, Update also handles double pipes, the double-pipe distance (old: fixed 4 ft)
+is editable, the dialog remembers its values. Removed: "Reverse Direction" (it was not used by any code path).
+
 ## Structure
 `Commands/` thin `IExternalCommand` - `UI/Views` (dialog + progress window, Kemet design system) - `UI/ViewModels` -
 `Services/` Revit work (`Strategies/`: one class per kind of support) - `Models/` data - `Helpers/` constants, layout maths, parameter access.

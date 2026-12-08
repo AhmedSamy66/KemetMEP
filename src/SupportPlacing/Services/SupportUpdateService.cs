@@ -33,7 +33,7 @@ namespace SupportPlacing.Services
 
             DeleteSupportsOfDeletedElements(existing, currentIds);
 
-            List<SupportTarget> targets = _targetService.SelectTargets(_targetService.BuildTargets(curves));
+            List<SupportTarget> targets = _targetService.SelectTargets(_targetService.BuildTargets(curves), existing.Keys);
             int done = 0;
             foreach (SupportTarget target in targets)
             {
