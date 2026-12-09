@@ -47,12 +47,11 @@ namespace Hangers.Commands
             {
                 Document document = uiDocument.Document;
                 SupportFamilyService familyService = new SupportFamilyService();
-                IList<FamilyItem> families = familyService.GetSupportFamilies(document);
                 IList<LinkItem> links = familyService.GetLoadedLinks(document);
 
                 // ExternalEvents must be created here, inside the command, where the Revit API context is valid.
                 SupportRunHandler runHandler = new SupportRunHandler(document);
-                HangersViewModel viewModel = new HangersViewModel(families, links, runHandler.TryRaise);
+                HangersViewModel viewModel = new HangersViewModel(links, runHandler.TryRaise);
                 runHandler.RunFinished += viewModel.ShowRunResult;
 
                 HangersWindow window = new HangersWindow(viewModel, uiApplication.MainWindowHandle);

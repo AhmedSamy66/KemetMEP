@@ -18,7 +18,7 @@ namespace Hangers.Services.Strategies
             _rodClearance = FamilyParameterHelper.ReadTypeLength(symbol, SupportParameterNames.InnerClearance);
         }
 
-        public override SupportPlacement PlanPlacement(SupportTarget target, XYZ basePoint)
+        public override SupportPlacement PlanPlacement(SupportTarget target, XYZ basePoint, bool requireBothRods, out PlacementSkip skip)
         {
             double insulation = _isDuct ? target.InsulationThickness : 0.0;
             double rodOffset = (target.Width / 2.0) + insulation + _rodClearance;
@@ -27,8 +27,8 @@ namespace Hangers.Services.Strategies
 
             SlabHit host;
             double distance, rod1Reduction, rod2Reduction;
-            if (!TryChooseHostSlab(SlabProbe.FindSlabAbove(point1), SlabProbe.FindSlabAbove(point2),
-                                   out host, out distance, out rod1Reduction, out rod2Reduction))
+            if (!TryChooseHostSlab(SlabProbe.FindSlabAbove(point1), SlabProbe.FindSlabAbove(point2), requireBothRods,
+                                   out host, out distance, out rod1Reduction, out rod2Reduction, out skip))
                 return null;
 
             return new SupportPlacement
@@ -38,7 +38,8 @@ namespace Hangers.Services.Strategies
                 Direction = target.OppositeSideDirection,
                 DistanceFromSlab = distance,
                 Rod1Reduction = rod1Reduction,
-                Rod2Reduction = rod2Reduction
+                Rod2Reduction = rod2Reduction,
+                HostIsBeam = host.IsBeam
             };
         }
 
@@ -58,7 +59,7 @@ namespace Hangers.Services.Strategies
             return support;
         }
 
-        public override IList<KeyValuePair<string, double>> GetExpectedValues(SupportTarget target)
+        public override IList<KeyValuePair<string, double>> GetExpectedValues(SupportTarget target, SupportPlacement placement)
         {
             List<KeyValuePair<string, double>> values = new List<KeyValuePair<string, double>>();
             values.Add(Pair(SupportParameterNames.DuctWidth, target.Width));

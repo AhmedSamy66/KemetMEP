@@ -11,6 +11,7 @@ namespace Cantilever.Models
         public string MaxSpacing { get; set; }
         public string MinLength { get; set; }
         public string MaxLength { get; set; }
-        public bool PickedWallAndElement { get; set; }
+        public string MaxArmLength { get; set; }
+        // PickedWallAndElement of older files (the mode is gone) is ignored by XmlSerializer.
     }
 }

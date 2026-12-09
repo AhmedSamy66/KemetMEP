@@ -61,6 +61,9 @@
   </Folder>
   <Folder Name="/src/Shared/Kit/">
     <File Path="src/Shared/Kit/ActiveView3DHelper.cs" />
+    <File Path="src/Shared/Kit/BuiltInFamily.cs" />
+    <File Path="src/Shared/Kit/BuiltInFamilyLoader.cs" />
+    <File Path="src/Shared/Kit/BuiltInFamilyPreview.cs" />
     <File Path="src/Shared/Kit/ExternalEventHandlerBase.cs" />
     <File Path="src/Shared/Kit/IProgressReporter.cs" />
     <File Path="src/Shared/Kit/ProgressRun.cs" />

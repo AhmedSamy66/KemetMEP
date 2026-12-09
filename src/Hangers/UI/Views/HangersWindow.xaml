@@ -62,37 +62,63 @@
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="120"/>
-                            <ColumnDefinition Width="200"/>
-                            <ColumnDefinition Width="24"/>
-                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.ColumnSpan="5" Style="{DynamicResource Text.Heading}" Margin="0,0,0,12" Text="Source"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource Text.Heading}" Margin="0,0,0,12" Text="Source"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Margin="0,0,0,12" Text="Family type"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Margin="{DynamicResource Thickness.Row}"
-                                  ItemsSource="{Binding Families}" SelectedItem="{Binding SelectedFamily}" DisplayMemberPath="Display"/>
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Category"/>
-                        <ComboBox Grid.Row="2" Grid.Column="1" SelectedIndex="{Binding CategoryIndex}">
+                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Margin="0,0,0,12" Text="Category"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1" Margin="{DynamicResource Thickness.Row}" SelectedIndex="{Binding CategoryIndex}">
                             <ComboBoxItem Content="Ducts"/>
                             <ComboBoxItem Content="Single pipes"/>
                             <ComboBoxItem Content="Double pipes"/>
                             <ComboBoxItem Content="Cable trays"/>
                         </ComboBox>
 
-                        <CheckBox Grid.Row="2" Grid.Column="3" Margin="0,0,12,0" VerticalAlignment="Center" Content="Linked file"
-                                  IsChecked="{Binding UseLinkedFile}" IsEnabled="{Binding HasLinks}"
-                                  ToolTip="Place supports for MEP elements that live in a linked model"/>
-                        <ComboBox Grid.Row="2" Grid.Column="4"
+                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Margin="0,0,0,12" Text="Family"/>
+                        <ComboBox Grid.Row="2" Grid.Column="1" Margin="{DynamicResource Thickness.Row}"
+                                  ItemsSource="{Binding Families}" SelectedItem="{Binding SelectedFamily}" DisplayMemberPath="Name"
+                                  ToolTip="The support families that ship with the add-in for this category; the chosen one is loaded into the project when the supports are placed"/>
+
+                        <!-- Where the elements to support are. Not the structural model: users took the old "Linked file" box for the
+                             file the supports hang from. Shown only when the project has links. -->
+                        <TextBlock Grid.Row="3" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Elements are in"
+                                   Visibility="{Binding SourceQuestionVisibility}"/>
+                        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Visibility="{Binding SourceQuestionVisibility}">
+                            <RadioButton Margin="0,0,16,0" Content="This project" IsChecked="{Binding InThisProject}"
+                                         ToolTip="The ducts, pipes or cable trays are modelled in this project"/>
+                            <RadioButton Content="A linked MEP model" IsChecked="{Binding UseLinkedFile}" IsEnabled="{Binding CanUseLinkedFile}"
+                                         ToolTip="The ducts, pipes or cable trays are in a linked model (not the structural model: the slabs are found in every link)"/>
+                            <TextBlock Margin="8,0,0,0" Style="{DynamicResource Text.Muted}" VerticalAlignment="Center"
+                                       Text="{Binding NoLinkReason}" Visibility="{Binding NoLinkReasonVisibility}"/>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Margin="0,12,0,0" Text="Linked MEP model"
+                                   Visibility="{Binding LinkRowVisibility}"/>
+                        <ComboBox Grid.Row="4" Grid.Column="1" Margin="0,12,0,0"
                                   ItemsSource="{Binding Links}" SelectedItem="{Binding SelectedLink}" DisplayMemberPath="Display"
-                                  IsEnabled="{Binding UseLinkedFile}"/>
+                                  Visibility="{Binding LinkRowVisibility}"
+                                  ToolTip="Only the links that hold elements of the chosen category"/>
+                        <TextBlock Grid.Row="5" Grid.Column="1" Margin="0,8,0,0" Style="{DynamicResource Text.Muted}" TextWrapping="Wrap"
+                                   Visibility="{Binding LinkRowVisibility}"
+                                   Text="Slabs and beams are found in every link visible in the 3D view - no need to choose the structural model. Supports on linked elements are not locked to them."/>
+
+                        <!-- picture of the chosen family, read from the family file inside the add-in; at the bottom of the card,
+                             so the gap below it is the gap at its right (the card padding) -->
+                        <Border Grid.Row="0" Grid.RowSpan="6" Grid.Column="3" Style="{DynamicResource Preview.Frame}" VerticalAlignment="Bottom">
+                            <Image Source="{Binding SelectedFamily.Preview}" Stretch="Uniform"/>
+                        </Border>
                     </Grid>
                 </Border>
 
@@ -281,7 +307,7 @@
                     <!-- Which elements Create works on; Update always checks every element of the category. -->
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center"
                                 ToolTip="Applies to Create. Update always checks every element of the category.">
-                        <TextBlock Style="{DynamicResource Text.FieldLabel}" Margin="0,0,12,0" Text="Create on"/>
+                        <TextBlock Style="{DynamicResource Text.FieldLabel}" Margin="0,0,12,0" Text="Run on"/>
                         <RadioButton Margin="0,0,16,0" Content="Selected elements" IsChecked="{Binding SelectedOnly}"/>
                         <RadioButton Content="All elements in the file" IsChecked="{Binding AllElements}"/>
                     </StackPanel>

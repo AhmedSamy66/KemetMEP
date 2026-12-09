@@ -1,3 +1,4 @@
+using System;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Mechanical;
 using Autodesk.Revit.DB.Plumbing;
@@ -19,8 +20,20 @@ namespace Hangers.Helpers
             BuiltInParameter slopeParameter = element is Duct ? BuiltInParameter.RBS_DUCT_SLOPE : BuiltInParameter.RBS_PIPE_SLOPE;
             Parameter parameter = element.get_Parameter(slopeParameter);
             slope = 0.0;
-            if (parameter == null || !parameter.HasValue) return false;
-            slope = parameter.AsDouble();
+            if (parameter != null && parameter.HasValue)
+            {
+                slope = parameter.AsDouble();
+                return true;
+            }
+
+            // Revit leaves Slope empty on some sloped elements: take it from the axis instead of skipping the element.
+            LocationCurve location = element.Location as LocationCurve;
+            Line line = location == null ? null : location.Curve as Line;
+            if (line == null) return false;
+            XYZ run = line.GetEndPoint(1).Subtract(line.GetEndPoint(0));
+            double horizontal = Math.Sqrt(run.X * run.X + run.Y * run.Y);
+            if (horizontal < 1e-9) return false;
+            slope = Math.Abs(run.Z) / horizontal;
             return true;
         }
 

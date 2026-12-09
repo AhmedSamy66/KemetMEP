@@ -9,8 +9,8 @@
 
     <!--
       Look and feel comes ONLY from the Kemet design system: no colours, fonts or styles of its own in this file.
-      Layout: one card per meaning, like the old dialog (family type / spacing / "Range for one support" / wall and element),
-      two cards per row so the whole dialog is visible without scrolling. The wall / element card only shows in the mode that uses it.
+      Layout: one card per meaning, like the old dialog (support family with its picture / spacing / "Range for one support" /
+      wall and element), two columns so the whole dialog is visible without scrolling. The wall / element card only shows in the mode that uses it.
       Modeless: Revit stays usable while the window is open; the result of the last run is shown at the bottom of the content.
     -->
     <Window.Resources>
@@ -50,33 +50,33 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="16"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="16"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- ====================================================== family (full width) -->
-                <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Style="{DynamicResource Card}">
+                <!-- ====================================================== family (left, next to the two number cards) -->
+                <Border Grid.Row="0" Grid.RowSpan="5" Grid.Column="0" Style="{DynamicResource Card}">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Style="{DynamicResource Text.Heading}" Margin="0,0,0,12" Text="Support family"/>
+                        <ComboBox Grid.Row="1" ItemsSource="{Binding Families}" SelectedItem="{Binding SelectedFamily}" DisplayMemberPath="Name"
+                                  ToolTip="The support families that ship with the add-in; the chosen one is loaded into the project when the supports are placed"/>
 
-                        <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Style="{DynamicResource Text.Heading}" Margin="0,0,0,12" Text="Support family"/>
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Family type"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1"
-                                  ItemsSource="{Binding Families}" SelectedItem="{Binding SelectedFamily}" DisplayMemberPath="Display"
-                                  ToolTip="Face-based Generic Model family with a 'U length' instance parameter"/>
+                        <!-- picture of the chosen family, read from the family file inside the add-in: centred in the space under the list -->
+                        <Border Grid.Row="2" Style="{DynamicResource Preview.Frame}" Margin="0,12,0,0"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Image Source="{Binding SelectedFamily.Preview}" Stretch="Uniform"/>
+                        </Border>
                     </Grid>
                 </Border>
 
                 <!-- ====================================================== spacing -->
-                <Border Grid.Row="2" Grid.Column="0" Style="{DynamicResource Card}">
+                <Border Grid.Row="0" Grid.Column="2" Style="{DynamicResource Card}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="150"/>
@@ -135,9 +135,8 @@
                     </Grid>
                 </Border>
 
-                <!-- ====================================================== picked wall and element (only in that mode) -->
-                <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Style="{DynamicResource Card}" Margin="0,16,0,0"
-                        Visibility="{Binding PickedCardVisibility}">
+                <!-- ====================================================== arm: how far a wall may be (C1) -->
+                <Border Grid.Row="4" Grid.Column="2" Style="{DynamicResource Card}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="150"/>
@@ -147,25 +146,20 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Style="{DynamicResource Text.Heading}" Margin="0,0,0,12" Text="Wall and element"/>
+                        <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Style="{DynamicResource Text.Heading}" Margin="0,0,0,12" Text="Arm"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Margin="0,0,0,12" Text="Wall"/>
-                        <TextBox Grid.Row="1" Grid.Column="1" Margin="{DynamicResource Thickness.Row}" IsReadOnly="True" Text="{Binding WallText, Mode=OneWay}"/>
-                        <Button Grid.Row="1" Grid.Column="2" Margin="8,0,0,12" HorizontalAlignment="Stretch" Content="Pick wall" Command="{Binding PickWallCommand}"
-                                ToolTip="Pick the wall of a linked model that carries every support"/>
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Element"/>
-                        <TextBox Grid.Row="2" Grid.Column="1" IsReadOnly="True" Text="{Binding ElementText, Mode=OneWay}"/>
-                        <Button Grid.Row="2" Grid.Column="2" Margin="8,0,0,0" HorizontalAlignment="Stretch" Content="Pick element" Command="{Binding PickElementCommand}"
-                                ToolTip="Pick the duct, pipe or cable tray to support"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{DynamicResource Text.FieldLabel}" Text="Max arm length"/>
+                        <TextBox Grid.Row="1" Grid.Column="1"
+                                 Text="{Binding MaxArmLengthText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="A wall farther than this from the far side of the element gets no support there"/>
+                        <TextBlock Grid.Row="1" Grid.Column="2" Style="{DynamicResource Text.Muted}" Margin="8,0,0,0" VerticalAlignment="Center" Text="mm"/>
                     </Grid>
                 </Border>
 
                 <!-- result of the last run (the window stays open, so it is shown here instead of a report dialog) -->
-                <Border Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Style="{DynamicResource InfoBar.Info}" Margin="0,16,0,0"
+                <Border Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Style="{DynamicResource InfoBar.Info}" Margin="0,16,0,0"
                         Visibility="{Binding ResultVisibility}">
                     <StackPanel>
                         <TextBlock Style="{DynamicResource Text.Heading}" Text="{Binding ResultTitle}"/>
@@ -175,7 +169,7 @@
             </Grid>
         </ScrollViewer>
 
-        <!-- ============================================================ footer: mode + actions, always visible -->
+        <!-- ============================================================ footer: actions, always visible -->
         <Border Grid.Row="2" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}"
                 BorderThickness="0,1,0,0" Padding="{DynamicResource Thickness.Footer}">
             <Grid>
@@ -185,14 +179,9 @@
                 </Grid.RowDefinitions>
 
                 <DockPanel Grid.Row="0" LastChildFill="False" IsEnabled="{Binding IsIdle}">
-                    <!-- Which elements and walls Place supports works on. -->
-                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Style="{DynamicResource Text.FieldLabel}" Margin="0,0,12,0" Text="Place on"/>
-                        <RadioButton Margin="0,0,16,0" Content="Selected elements" IsChecked="{Binding SelectedElements}"
-                                     ToolTip="Every selected duct, pipe and cable tray; each support goes on the nearest wall beside it"/>
-                        <RadioButton Content="Picked element and wall" IsChecked="{Binding PickedWallAndElement}"
-                                     ToolTip="One picked element; every support goes on the picked wall"/>
-                    </StackPanel>
+                    <!-- What Place supports works on (the only way since the picked-wall mode was removed). -->
+                    <TextBlock DockPanel.Dock="Left" Style="{DynamicResource Text.Muted}" VerticalAlignment="Center"
+                               Text="Select the ducts, pipes and cable trays in Revit"/>
 
                     <!-- No IsDefault: Enter in a number field must not start a run that changes the model. -->
                     <Button DockPanel.Dock="Right" Style="{DynamicResource Button.Primary}" Margin="{DynamicResource Thickness.ButtonGap}"

@@ -14,9 +14,10 @@ namespace Hangers.Services.Strategies
         {
         }
 
-        public override SupportPlacement PlanPlacement(SupportTarget target, XYZ basePoint)
+        public override SupportPlacement PlanPlacement(SupportTarget target, XYZ basePoint, bool requireBothRods, out PlacementSkip skip)
         {
             SlabHit slab = SlabProbe.FindSlabAbove(basePoint);
+            skip = slab == null ? PlacementSkip.NoSlab : PlacementSkip.None;
             if (slab == null) return null;
 
             return new SupportPlacement
@@ -24,7 +25,8 @@ namespace Hangers.Services.Strategies
                 HostFace = slab.Face,
                 Location = slab.Point,
                 Direction = target.SideDirection,
-                DistanceFromSlab = slab.Distance
+                DistanceFromSlab = slab.Distance,
+                HostIsBeam = slab.IsBeam
             };
         }
 
@@ -39,7 +41,7 @@ namespace Hangers.Services.Strategies
             return support;
         }
 
-        public override IList<KeyValuePair<string, double>> GetExpectedValues(SupportTarget target)
+        public override IList<KeyValuePair<string, double>> GetExpectedValues(SupportTarget target, SupportPlacement placement)
         {
             List<KeyValuePair<string, double>> values = new List<KeyValuePair<string, double>>();
             values.Add(Pair(SupportParameterNames.PipeDiameter, target.FilterDimension));

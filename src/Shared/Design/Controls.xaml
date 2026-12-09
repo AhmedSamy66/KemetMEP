@@ -1013,6 +1013,19 @@
         <Setter Property="Padding" Value="{DynamicResource Thickness.Card}"/>
     </Style>
 
+    <!-- picture tile, e.g. the preview of a family next to its list: <Border Style="{DynamicResource Preview.Frame}"><Image .../></Border>
+         Sized for Revit's family previews (128 x 128 px) so they are shown sharp. -->
+    <Style x:Key="Preview.Frame" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Control}"/>
+        <Setter Property="Padding" Value="4"/>
+        <Setter Property="Width" Value="138"/>
+        <Setter Property="Height" Value="138"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+
     <!-- inline message strip (instead of a MessageBox for validation / status): <Border Style="{DynamicResource InfoBar.Warning}"> -->
     <Style x:Key="InfoBar.Info" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Brush.AccentSubtle}"/>

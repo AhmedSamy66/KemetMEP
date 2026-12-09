@@ -22,4 +22,10 @@
 		<Compile Include="$(KemetSharedDir)Kit\*.cs" Link="Kit\%(Filename)%(Extension)" />
 	</ItemGroup>
 
+	<!-- Built-in Revit families (src\<Addin>\Families\*.rfa, optional <name>.png picture next to it): embedded in the add-in DLL, so nobody
+	     edits them in a shared folder. KemetKit.BuiltInFamilyLoader loads them into the project before a run; resource name KemetFamilies.<file>. -->
+	<ItemGroup>
+		<EmbeddedResource Include="Families\*.rfa;Families\*.png" LogicalName="KemetFamilies.%(Filename)%(Extension)" />
+	</ItemGroup>
+
 </Project>

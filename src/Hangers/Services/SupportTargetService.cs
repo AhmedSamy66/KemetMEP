@@ -41,8 +41,8 @@ namespace Hangers.Services
                 .ToList();
         }
 
-        /// <summary>The selected elements, or every element when "All Elements In File" is chosen.</summary>
-        public List<MEPCurve> CollectCurvesToCreate()
+        /// <summary>The selected elements, or every element when "All elements in the file" is chosen (Create and Update).</summary>
+        public List<MEPCurve> CollectChosenCurves()
         {
             if (!_context.Settings.SelectedOnly) return CollectAllCurves();
 
@@ -70,7 +70,7 @@ namespace Hangers.Services
             }
 
             if (curves.Count == 0)
-                throw new UserFacingException("No matching elements are selected.\nSelect the elements first, or choose 'All Elements In File'.");
+                throw new UserFacingException("No matching elements are selected.\nSelect the elements first, or choose 'All elements in the file'.");
             return curves;
         }
 
@@ -92,8 +92,10 @@ namespace Hangers.Services
             {
                 try
                 {
-                    SupportTarget target = CreateTarget(curve);
+                    bool isVertical;
+                    SupportTarget target = CreateTarget(curve, out isVertical);
                     if (target != null) targets.Add(target);
+                    else if (isVertical) _context.Report.VerticalCount++;
                     else _context.Report.UnreadableCount++;
                 }
                 catch (Exception ex)
@@ -124,18 +126,6 @@ namespace Hangers.Services
                 return selected;
             }
 
-            Dictionary<int, List<SupportTarget>> pipesByLevel = new Dictionary<int, List<SupportTarget>>();
-            foreach (SupportTarget target in allTargets)
-            {
-                List<SupportTarget> pipesOnLevel;
-                if (!pipesByLevel.TryGetValue(target.LevelKey, out pipesOnLevel))
-                {
-                    pipesOnLevel = new List<SupportTarget>();
-                    pipesByLevel[target.LevelKey] = pipesOnLevel;
-                }
-                pipesOnLevel.Add(target);
-            }
-
             // Every pair is handled once, from the first pipe of the pair (same rule as the old add-in), so the order decides
             // which pipe of a pair owns the support. It must be the same in every run, otherwise Update would take the other
             // pipe as the owner and place a second support next to the existing one. Pipes that already own supports come
@@ -146,6 +136,7 @@ namespace Hangers.Services
                 .ToList();
 
             HashSet<int> alreadyHandled = new HashSet<int>();
+            HashSet<int> pairedAsSister = new HashSet<int>();   // already the second pipe of an earlier pipe's support
             foreach (SupportTarget target in ordered)
             {
                 if (!SupportFilterHelper.PassesFilters(target, settings)) { _context.Report.FilteredCount++; continue; }
@@ -153,23 +144,60 @@ namespace Hangers.Services
 
                 alreadyHandled.Add(target.SourceElementId);
                 target.SisterCandidates = new List<SupportTarget>();
-                foreach (SupportTarget other in pipesByLevel[target.LevelKey])
+                foreach (SupportTarget other in allTargets)
                 {
                     if (ReferenceEquals(other, target) || alreadyHandled.Contains(other.SourceElementId)) continue;
-                    if (Math.Abs(other.InsulatedBottomZ - target.InsulatedBottomZ) >= SupportConstants.BottomTolerance) continue;
-                    if (Math.Abs(other.Direction.DotProduct(target.Direction)) < SupportConstants.ParallelCosine) continue;
+                    if (!CouldBeSisters(target, other, settings.MaxSisterDistance)) continue;
                     target.SisterCandidates.Add(other);
+                    pairedAsSister.Add(other.SourceElementId);
                 }
 
-                if (target.SisterCandidates.Count == 0) { _context.Report.NoSisterCount++; continue; }
+                if (target.SisterCandidates.Count == 0)
+                {
+                    // Only a pipe that shares no support at all is reported; the second pipe of a pair has its support already.
+                    if (!pairedAsSister.Contains(target.SourceElementId)) _context.Report.NoSisterCount++;
+                    continue;
+                }
                 selected.Add(target);
             }
             return selected;
         }
 
-        /// <summary>Returns null when the element can not (or should not) get supports.</summary>
-        private SupportTarget CreateTarget(MEPCurve curve)
+        /// <summary>
+        /// Quick test before the exact one at every support (DoublePipeSupportStrategy): parallel, near enough in plan and with bottoms
+        /// that meet somewhere along the pipes. The level of the pipes does not matter (old add-in: same reference level and the same
+        /// lowest point of the whole pipe, so sloped pairs and pipes drawn on another level were never paired).
+        /// </summary>
+        private static bool CouldBeSisters(SupportTarget target, SupportTarget other, double maxGap)
         {
+            if (Math.Abs(other.Direction.DotProduct(target.Direction)) < SupportConstants.ParallelCosine) return false;
+
+            XYZ start = target.CenterLine.GetEndPoint(0);
+            XYZ toOther = other.CenterLine.Evaluate(0.5, true).Subtract(start);
+            double planDistance = Math.Abs(toOther.DotProduct(target.SideDirection));
+            double reach = maxGap + target.OuterDiameter / 2.0 + other.OuterDiameter / 2.0 + SupportConstants.SisterBottomTolerance;
+            if (planDistance > reach) return false;
+
+            double targetLow = LowestZ(target) - target.BottomOffset, targetHigh = HighestZ(target) - target.BottomOffset;
+            double otherLow = LowestZ(other) - other.BottomOffset, otherHigh = HighestZ(other) - other.BottomOffset;
+            return otherLow <= targetHigh + SupportConstants.SisterBottomTolerance
+                && targetLow <= otherHigh + SupportConstants.SisterBottomTolerance;
+        }
+
+        private static double LowestZ(SupportTarget target)
+        {
+            return Math.Min(target.CenterLine.GetEndPoint(0).Z, target.CenterLine.GetEndPoint(1).Z);
+        }
+
+        private static double HighestZ(SupportTarget target)
+        {
+            return Math.Max(target.CenterLine.GetEndPoint(0).Z, target.CenterLine.GetEndPoint(1).Z);
+        }
+
+        /// <summary>Returns null when the element can not (or should not) get supports.</summary>
+        private SupportTarget CreateTarget(MEPCurve curve, out bool isVertical)
+        {
+            isVertical = false;
             LocationCurve location = curve.Location as LocationCurve;
             Line sourceLine = location == null ? null : location.Curve as Line;
             if (sourceLine == null) return null;
@@ -182,7 +210,11 @@ namespace Hangers.Services
             Line centerLine = Line.CreateBound(start, end);
             XYZ direction = centerLine.Direction;
             double horizontalLength = Math.Sqrt(direction.X * direction.X + direction.Y * direction.Y);
-            if (horizontalLength < SupportConstants.VerticalRunTolerance) return null; // vertical riser: nothing to hang from a slab
+            if (horizontalLength < SupportConstants.VerticalRunTolerance)
+            {
+                isVertical = true;   // riser: nothing to hang from a slab
+                return null;
+            }
 
             SupportTarget target = new SupportTarget();
             target.Curve = curve;
@@ -245,9 +277,7 @@ namespace Hangers.Services
             target.InsulationThickness = MepParameterHelper.GetInsulationThickness(pipe);
             target.IsFlat = Math.Abs(slope) < SupportConstants.FlatSlopeTolerance;
 
-            Level level = pipe.ReferenceLevel;
-            target.LevelKey = level != null ? level.Id.ToInt() : -1;
-            target.InsulatedBottomZ = Math.Min(start.Z, end.Z) - (target.OuterDiameter / 2.0) - target.InsulationThickness;
+            target.BottomOffset = (target.OuterDiameter / 2.0) + target.InsulationThickness;
             return target;
         }
     }

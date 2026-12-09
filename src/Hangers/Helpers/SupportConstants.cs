@@ -16,8 +16,11 @@ namespace Hangers.Helpers
         public const double LengthTolerance = 1e-6;
         /// <summary>cos(0.5 degree): two pipes whose directions are closer than this are "parallel".</summary>
         public const double ParallelCosine = 0.99996192;
-        /// <summary>Two pipes whose insulated bottoms differ less than this are at the same elevation.</summary>
-        public const double BottomTolerance = 1e-4;
+        /// <summary>
+        /// Two pipes share a support where their insulated bottoms, measured straight across at the support, differ less than this
+        /// (5 mm): the trapeze sits under both.
+        /// </summary>
+        public const double SisterBottomTolerance = 5.0 / 304.8;
         /// <summary>Allowed difference between the stored and the recomputed distance to the slab.</summary>
         public const double SlabDistanceTolerance = 0.002;
         /// <summary>How far (in plan) an existing support may be from the element axis (~3 mm).</summary>

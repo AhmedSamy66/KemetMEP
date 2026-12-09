@@ -35,8 +35,8 @@ namespace MEPPanel.Ribbon
                     .Tip("Place supports hosted on the slab above under ducts, pipes and cable trays, or update them after the model "
                        + "changed. Open a 3D view in which the slabs are visible first."),
                 Cmd("Btn25", PanelId.Create, "Cantilever", "Cantilever", "Cantilever.Commands.CantileverCommand", "drill.png")
-                    .Tip("Place wall-mounted cantilever supports beside ducts, pipes and cable trays: on the nearest wall of each "
-                       + "selected element, or on a picked wall. Open a 3D view in which the walls are visible first."),
+                    .Tip("Place wall-mounted cantilever supports beside ducts, pipes and cable trays: on the nearest wall beside each "
+                       + "selected element. Open a 3D view in which the walls are visible first."),
                 Cmd("Btn26", PanelId.Create, "HVAC Room\nShopDrawing", "HVACRoomShopDrawing", "HVACRoomShopDrawing.Main", "chat.png"),
                 Cmd("Btn27", PanelId.Create, "Sheet Creation", "SheetCreation", "SheetCreation.Main", "sheets.png"),
                 Cmd("Btn28", PanelId.Create, "Fcu\nSchedule", "FcuSchedule", "FcuSchedule.Main", "dataTable.png"),

@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Input;
 using Autodesk.Revit.DB;
 using KemetUI.Mvvm;
+using Hangers.Helpers;
 using Hangers.Models;
 using Hangers.Services;
 using Visibility = System.Windows.Visibility;
@@ -22,8 +23,12 @@ namespace Hangers.UI.ViewModels
         private string _resultTitle;
         private string _resultText;
 
-        private FamilyItem _selectedFamily;
-        private LinkItem _selectedLink;
+        private readonly IList<BuiltInFamily> _allFamilies = HangersFamilies.CreateAll();
+        private IList<BuiltInFamily> _families;
+        private BuiltInFamily _selectedFamily;
+        private readonly IList<LinkItem> _allLinks;
+        private IList<LinkChoice> _links = new List<LinkChoice>();
+        private LinkChoice _selectedLink;
         private bool _useLinkedFile;
         private int _categoryIndex;
         private bool _selectedOnly = true;
@@ -51,18 +56,18 @@ namespace Hangers.UI.ViewModels
         private string _maxDegreeText = "45";
 
         /// <param name="requestRun">Queues a run for Revit (the ExternalEvent handler); false when Revit refused it.</param>
-        public HangersViewModel(IList<FamilyItem> families, IList<LinkItem> links, Func<RunRequest, bool> requestRun)
+        public HangersViewModel(IList<LinkItem> links, Func<RunRequest, bool> requestRun)
         {
             _requestRun = requestRun;
-            Families = families;
-            Links = links;
-            if (families.Count > 0) _selectedFamily = families[0];
-            if (links.Count > 0) _selectedLink = links[0];
+            _allLinks = links;
 
             CreateCommand = new RelayCommand(() => Accept(RunMode.Create));
             UpdateCommand = new RelayCommand(() => Accept(RunMode.Update));
 
-            ApplyUserSettings(_userSettingsFile.Load());
+            HangersUserSettings saved = _userSettingsFile.Load();
+            ApplyUserSettings(saved);
+            RefreshFamilies(saved != null ? saved.Family : null);
+            RefreshLinks();
         }
 
         // ------------------------------------------------------------ run state and result
@@ -90,17 +95,83 @@ namespace Hangers.UI.ViewModels
         public ICommand UpdateCommand { get; private set; }
 
         // ------------------------------------------------------------ lists and choices
-        public IList<FamilyItem> Families { get; private set; }
-        public IList<LinkItem> Links { get; private set; }
-        public bool HasLinks { get { return Links.Count > 0; } }
+        /// <summary>
+        /// Only the families that ship with the add-in and fit the chosen category: a family of the project can not be chosen (it may
+        /// not have the parameters the add-in sets).
+        /// </summary>
+        public IList<BuiltInFamily> Families
+        {
+            get { return _families; }
+            private set { SetProperty(ref _families, value); }
+        }
+        // ------------------------------------------------------------ where the elements are (this project or a linked MEP model)
+        // Users took the old "Linked file" box for the file the supports hang from (the structural model). Now it is a question, the
+        // list only offers links that hold elements of the chosen category (never the structural model), and a note says that slabs
+        // are found in every link anyway.
 
-        public FamilyItem SelectedFamily
+        /// <summary>Links holding elements of the chosen category, with their count.</summary>
+        public IList<LinkChoice> Links
+        {
+            get { return _links; }
+            private set { SetProperty(ref _links, value); }
+        }
+
+        /// <summary>The question shows only when the project has loaded links.</summary>
+        public Visibility SourceQuestionVisibility { get { return ShowWhen(_allLinks.Count > 0); } }
+
+        /// <summary>"A linked MEP model" can be chosen only when a link holds elements of the chosen category.</summary>
+        public bool CanUseLinkedFile { get { return _links.Count > 0; } }
+
+        /// <summary>Why "A linked MEP model" is off, e.g. "No linked model has ducts".</summary>
+        public string NoLinkReason { get { return "(no linked model has " + CategoryNoun + ")"; } }
+        public Visibility NoLinkReasonVisibility { get { return ShowWhen(_allLinks.Count > 0 && _links.Count == 0); } }
+
+        /// <summary>The list of links and the notes under it show only when "A linked MEP model" is chosen.</summary>
+        public Visibility LinkRowVisibility { get { return ShowWhen(_useLinkedFile); } }
+
+        public bool InThisProject
+        {
+            get { return !_useLinkedFile; }
+            set { UseLinkedFile = !value; }
+        }
+
+        private string CategoryNoun
+        {
+            get
+            {
+                switch (Category)
+                {
+                    case SupportCategory.Duct: return "ducts";
+                    case SupportCategory.CableTray: return "cable trays";
+                    default: return "pipes";
+                }
+            }
+        }
+
+        /// <summary>The list follows the category; the chosen link stays chosen when it has elements of the new category too.</summary>
+        private void RefreshLinks()
+        {
+            ElementId previous = _selectedLink != null ? _selectedLink.Link.Id : null;
+            List<LinkChoice> links = _allLinks
+                .Where(link => link.CountOf(Category) > 0)
+                .Select(link => new LinkChoice(link, link.Name + "  (" + link.CountOf(Category) + " " + CategoryNoun + ")"))
+                .ToList();
+            Links = links;
+            SelectedLink = links.FirstOrDefault(link => link.Link.Id == previous) ?? links.FirstOrDefault();
+            if (links.Count == 0) UseLinkedFile = false;
+
+            OnPropertyChanged(nameof(CanUseLinkedFile));
+            OnPropertyChanged(nameof(NoLinkReason));
+            OnPropertyChanged(nameof(NoLinkReasonVisibility));
+        }
+
+        public BuiltInFamily SelectedFamily
         {
             get { return _selectedFamily; }
             set { SetProperty(ref _selectedFamily, value); }
         }
 
-        public LinkItem SelectedLink
+        public LinkChoice SelectedLink
         {
             get { return _selectedLink; }
             set { SetProperty(ref _selectedLink, value); }
@@ -109,7 +180,12 @@ namespace Hangers.UI.ViewModels
         public bool UseLinkedFile
         {
             get { return _useLinkedFile; }
-            set { SetProperty(ref _useLinkedFile, value); }
+            set
+            {
+                if (!SetProperty(ref _useLinkedFile, value)) return;
+                OnPropertyChanged(nameof(InThisProject));
+                OnPropertyChanged(nameof(LinkRowVisibility));
+            }
         }
 
         public int CategoryIndex
@@ -118,6 +194,8 @@ namespace Hangers.UI.ViewModels
             set
             {
                 if (!SetProperty(ref _categoryIndex, value)) return;
+                RefreshFamilies(SelectedFamily != null ? SelectedFamily.Name : null);
+                RefreshLinks();
                 OnPropertyChanged(nameof(SlopeVisibility));
                 OnPropertyChanged(nameof(DegreeVisibility));
                 OnPropertyChanged(nameof(SisterDistanceVisibility));
@@ -128,6 +206,14 @@ namespace Hangers.UI.ViewModels
         public Visibility SlopeVisibility { get { return ShowWhen(Category != SupportCategory.CableTray); } }
         public Visibility DegreeVisibility { get { return ShowWhen(Category == SupportCategory.CableTray); } }
         public Visibility SisterDistanceVisibility { get { return ShowWhen(Category == SupportCategory.DoublePipe); } }
+
+        /// <summary>The list follows the category; the chosen family stays chosen when it fits the new category too.</summary>
+        private void RefreshFamilies(string preferredName)
+        {
+            IList<BuiltInFamily> families = HangersFamilies.ForCategory(_allFamilies, Category);
+            Families = families;
+            SelectedFamily = families.FirstOrDefault(family => family.Name == preferredName) ?? families.FirstOrDefault();
+        }
 
         private static Visibility ShowWhen(bool isShown)
         {
@@ -243,19 +329,19 @@ namespace Hangers.UI.ViewModels
 
             if (SelectedFamily == null)
             {
-                error = "There is no Generic Model family type to use. Load the support family first.";
+                error = "Choose the support family.";
                 return false;
             }
 
             SupportSettings result = new SupportSettings();
-            result.SymbolId = SelectedFamily.Id;
+            result.FamilyName = SelectedFamily.Name;
             result.Category = Category;
             result.SelectedOnly = SelectedOnly;
             result.UseLinkedFile = UseLinkedFile;
             if (UseLinkedFile)
             {
-                if (SelectedLink == null) { error = "Select the linked file."; return false; }
-                result.LinkInstanceId = SelectedLink.Id;
+                if (SelectedLink == null) { error = "Choose the linked MEP model."; return false; }
+                result.LinkInstanceId = SelectedLink.Link.Id;
             }
 
             double value;
@@ -362,8 +448,6 @@ namespace Hangers.UI.ViewModels
         {
             if (saved == null) return;
 
-            FamilyItem family = Families.FirstOrDefault(item => item.Display == saved.Family);
-            if (family != null) _selectedFamily = family;
             if (saved.CategoryIndex >= 0 && saved.CategoryIndex <= (int)SupportCategory.CableTray) _categoryIndex = saved.CategoryIndex;
 
             _distanceFromText = saved.DistanceFrom ?? _distanceFromText;
@@ -393,7 +477,7 @@ namespace Hangers.UI.ViewModels
         public void SaveUserSettings()
         {
             HangersUserSettings preferences = new HangersUserSettings();
-            preferences.Family = SelectedFamily != null ? SelectedFamily.Display : null;
+            preferences.Family = SelectedFamily != null ? SelectedFamily.Name : null;
             preferences.CategoryIndex = CategoryIndex;
             preferences.DistanceFrom = DistanceFromText;
             preferences.DistanceBetween = DistanceBetweenText;

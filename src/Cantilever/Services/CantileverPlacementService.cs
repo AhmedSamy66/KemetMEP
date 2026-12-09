@@ -14,23 +14,23 @@ namespace Cantilever.Services
 
         private readonly Document _document;
         private readonly FamilySymbol _symbol;
-        private readonly WallProbeService _wallProbe;
+        private readonly HostProbeService _hostProbe;
         private readonly CantileverSettings _settings;
         private readonly RunReport _report;
         private readonly double _minArmLength;
 
-        public CantileverPlacementService(Document document, FamilySymbol symbol, WallProbeService wallProbe, CantileverSettings settings, RunReport report)
+        public CantileverPlacementService(Document document, FamilySymbol symbol, HostProbeService hostProbe, CantileverSettings settings, RunReport report)
         {
             _document = document;
             _symbol = symbol;
-            _wallProbe = wallProbe;
+            _hostProbe = hostProbe;
             _settings = settings;
             _report = report;
             _minArmLength = UnitUtils.ConvertToInternalUnits(CantileverConstants.MinArmLengthMillimeters, UnitTypeId.Millimeters);
         }
 
-        /// <param name="pickedWall">The wall every support goes on; null = for each support the nearest wall beside the element.</param>
-        public void PlaceOn(MEPCurve element, WallTarget pickedWall)
+        /// <summary>Every support goes on the nearest wall or column beside the element at its position.</summary>
+        public void PlaceOn(MEPCurve element)
         {
             LocationCurve location = element.Location as LocationCurve;
             Line line = location == null ? null : location.Curve as Line;
@@ -43,14 +43,14 @@ namespace Cantilever.Services
             XYZ direction = line.Direction;
             XYZ horizontal = new XYZ(direction.X, direction.Y, 0.0);
             bool isVertical = horizontal.GetLength() < CantileverConstants.VerticalTolerance;
-            if (isVertical && pickedWall == null)
+            if (isVertical)
             {
                 // Looking for the nearest wall needs a horizontal element (the old add-in failed on risers).
                 _report.VerticalCount++;
                 return;
             }
 
-            List<double> distances = SupportLayoutHelper.CreateLayout(
+            List<double> distances = SupportLayout.Create(
                 line.Length, _settings.MinLength, _settings.MaxLength, _settings.DistanceFromEnds, _settings.MaxSpacing);
             if (distances.Count == 0)
             {
@@ -64,30 +64,80 @@ namespace Cantilever.Services
             double insulation = MepCurveSizeHelper.GetInsulationThickness(element);
             XYZ start = line.GetEndPoint(0);
 
+            // Where each support goes is found first (rays only), then all of them are placed in one transaction.
+            List<KeyValuePair<HostFace, double>> supports = new List<KeyValuePair<HostFace, double>>();
             foreach (double distance in distances)
             {
                 // The ray starts under the element: centre line lowered by half the height and the insulation.
                 XYZ point = start + direction * distance - XYZ.BasisZ * (height / 2.0 + insulation);
 
-                WallTarget wall = pickedWall ?? _wallProbe.FindNearestWall(point, horizontal.Normalize());
-                WallFace face = wall == null ? null : _wallProbe.FindFace(point, wall);
+                HostTarget host = _hostProbe.FindNearestHost(point, horizontal.Normalize());
+                HostFace face = host == null ? null : _hostProbe.FindFace(point, host);
                 if (face == null)
                 {
                     _report.NoWallCount++;
                     continue;
                 }
 
-                // Arm = from the wall face to the far side of the element (half its width + insulation beyond the centre).
-                double armLength = width / 2.0 + insulation + point.DistanceTo(face.HitPoint);
+                // Arm = from the wall face to the far side of the element (half its width + insulation beyond the centre). The arm is
+                // square to the wall: for an element at an angle to the wall its far side is farther along the arm, so the half width
+                // is divided by the cosine of that angle (old: added as if the element ran parallel to the wall, arm too short).
+                double cosine = Math.Abs(horizontal.Normalize().DotProduct(face.ReferenceDirection.Normalize()));
+                double halfAcross = (width / 2.0 + insulation) / Math.Max(cosine, CantileverConstants.MinWallAngleCosine);
+                double armLength = halfAcross + point.DistanceTo(face.HitPoint);
                 if (armLength < _minArmLength) armLength = _minArmLength;
 
-                PlaceSupport(face, armLength);
+                // The nearest wall can be across the room: a 4 m arm is never what was meant (old: placed without a warning).
+                if (armLength > _settings.MaxArmLength + CantileverConstants.LengthTolerance)
+                {
+                    _report.TooFarCount++;
+                    continue;
+                }
+
+                supports.Add(new KeyValuePair<HostFace, double>(face, armLength));
+            }
+
+            if (supports.Count > 0) PlaceSupports(supports);
+        }
+
+        /// <summary>
+        /// The supports of one element in one transaction (old: one per support), each in its own sub-transaction so one that fails does
+        /// not take the others with it.
+        /// </summary>
+        private void PlaceSupports(List<KeyValuePair<HostFace, double>> supports)
+        {
+            int placed = 0;
+            int onColumns = 0;
+            using (Transaction transaction = new Transaction(_document, TransactionName))
+            {
+                try
+                {
+                    transaction.Start();
+                    foreach (KeyValuePair<HostFace, double> support in supports)
+                    {
+                        if (!PlaceSupport(support.Key, support.Value)) continue;
+                        placed++;
+                        if (support.Key.IsColumn) onColumns++;
+                    }
+
+                    if (transaction.Commit() == TransactionStatus.Committed)
+                    {
+                        _report.PlacedCount += placed;
+                        _report.OnColumnCount += onColumns;
+                    }
+                    else if (placed > 0) _report.AddError("Revit rejected the supports of an element (" + placed + " supports).");
+                }
+                catch (Exception)
+                {
+                    if (transaction.GetStatus() == TransactionStatus.Started) transaction.RollBack();
+                    throw;
+                }
             }
         }
 
-        private void PlaceSupport(WallFace face, double armLength)
+        private bool PlaceSupport(HostFace face, double armLength)
         {
-            using (Transaction transaction = new Transaction(_document, TransactionName))
+            using (SubTransaction transaction = new SubTransaction(_document))
             {
                 try
                 {
@@ -98,14 +148,14 @@ namespace Cantilever.Services
                     if (arm == null || arm.IsReadOnly || arm.StorageType != StorageType.Double)
                     {
                         // Every support would come out wrong: stop the run instead of placing half-made supports.
-                        throw new UserFacingException("The family type \"" + _symbol.FamilyName + " : " + _symbol.Name
+                        throw new UserFacingException("The built-in family \"" + _symbol.FamilyName
                             + "\" has no editable length parameter \"" + CantileverConstants.ArmLengthParameterName
-                            + "\". Choose the cantilever family type.");
+                            + "\". The family shipped with the add-in is wrong: report it to the BIM team.");
                     }
                     arm.Set(armLength);
 
-                    if (transaction.Commit() == TransactionStatus.Committed) _report.PlacedCount++;
-                    else _report.AddError("Revit rejected the placement of a support.");
+                    transaction.Commit();
+                    return true;
                 }
                 catch (UserFacingException)
                 {
@@ -117,11 +167,12 @@ namespace Cantilever.Services
                     // One support that can not be placed must not stop the others (the old add-in silently stopped the element here).
                     RollBackIfStarted(transaction);
                     _report.AddError(ex.Message);
+                    return false;
                 }
             }
         }
 
-        private static void RollBackIfStarted(Transaction transaction)
+        private static void RollBackIfStarted(SubTransaction transaction)
         {
             if (transaction.GetStatus() == TransactionStatus.Started) transaction.RollBack();
         }

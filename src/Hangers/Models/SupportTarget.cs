@@ -34,9 +34,8 @@ namespace Hangers.Models
 
         // Pipes
         public double OuterDiameter { get; set; }
-        public int LevelKey { get; set; }
-        /// <summary>Absolute bottom of the insulated pipe.</summary>
-        public double InsulatedBottomZ { get; set; }
+        /// <summary>From the axis down to the bottom of the insulated pipe (outer radius + insulation).</summary>
+        public double BottomOffset { get; set; }
         /// <summary>Double pipes: parallel pipes that may share a support with this one.</summary>
         public List<SupportTarget> SisterCandidates { get; set; }
 

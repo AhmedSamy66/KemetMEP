@@ -16,5 +16,7 @@ namespace Hangers.Models
         /// <summary>Double pipes: the sister pipe and its axis-to-axis distance.</summary>
         public SupportTarget Sister { get; set; }
         public double SisterAxisDistance { get; set; }
+        /// <summary>The support hangs from a beam, not from the slab.</summary>
+        public bool HostIsBeam { get; set; }
     }
 }

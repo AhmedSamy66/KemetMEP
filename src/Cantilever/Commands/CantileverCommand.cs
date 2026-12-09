@@ -1,13 +1,10 @@
 using System;
-using System.Collections.Generic;
 using System.Windows;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.DB.Events;
 using Autodesk.Revit.UI;
 using Cantilever.Handlers;
-using Cantilever.Models;
-using Cantilever.Services;
 using Cantilever.UI.ViewModels;
 using Cantilever.UI.Views;
 
@@ -15,8 +12,8 @@ namespace Cantilever.Commands
 {
     /// <summary>
     /// Entry point of the Cantilever add-in. The MEP Panel ribbon button calls it by its full name:
-    /// "Cantilever.Commands.CantileverCommand". It only opens the modeless window; picks and runs happen later in the
-    /// ExternalEvent handlers, so Revit stays usable (e.g. to change the selection) while the window is open.
+    /// "Cantilever.Commands.CantileverCommand". It only opens the modeless window; runs happen later in the
+    /// ExternalEvent handler, so Revit stays usable (e.g. to change the selection) while the window is open.
     /// </summary>
     [Transaction(TransactionMode.Manual)]
     public class CantileverCommand : IExternalCommand
@@ -46,18 +43,14 @@ namespace Cantilever.Commands
             try
             {
                 Document document = uiDocument.Document;
-                IList<FamilyItem> families = new CantileverFamilyService().GetGenericModelTypes(document);
-
                 // ExternalEvents must be created here, inside the command, where the Revit API context is valid.
                 CantileverRunHandler runHandler = new CantileverRunHandler(document);
-                PickHandler pickHandler = new PickHandler(document);
-                CantileverViewModel viewModel = new CantileverViewModel(families, runHandler.TryRaise, pickHandler.TryRaise);
+                CantileverViewModel viewModel = new CantileverViewModel(runHandler.TryRaise);
                 runHandler.RunFinished += viewModel.ShowRunResult;
-                pickHandler.PickFinished += viewModel.ShowPickResult;
 
                 CantileverWindow window = new CantileverWindow(viewModel, uiApplication.MainWindowHandle);
 
-                // The family list and the picks of the window belong to this project: the window goes when the project is closed.
+                // The window belongs to this project: it goes when the project is closed.
                 EventHandler<DocumentClosingEventArgs> onDocumentClosing = (sender, args) =>
                 {
                     if (args.Document.Equals(document)) window.Close();
@@ -70,7 +63,6 @@ namespace Cantilever.Commands
                     uiApplication.Application.DocumentClosing -= onDocumentClosing;
                     viewModel.SaveUserSettings();
                     runHandler.Dispose();
-                    pickHandler.Dispose();
                 };
 
                 _openWindow = window;

@@ -39,34 +39,32 @@ namespace Hangers.Services
         }
 
         // ------------------------------------------------------------ temporary elevation section
-        /// <summary>Creates a section along the element; returns null (and reports why) when it can not.</summary>
-        public ViewSection CreateSection(MEPCurve curve)
+        // The alignment made in it outlives the section (tested in Revit): the support keeps following its element up and down.
+        /// <summary>
+        /// Creates one section along a whole straight run (old: one per element), sized for its largest element; returns null (and
+        /// reports why) when it can not. Elements of a run are on one line, so every one of them is in this section.
+        /// </summary>
+        public ViewSection CreateSection(StraightRun run)
         {
             if (_sectionType == null) return null;
             try
             {
-                LocationCurve location = (LocationCurve)curve.Location;
-                Line line = (Line)location.Curve;
+                Line line = Line.CreateBound(run.StartPoint, run.EndPoint);
+                double width = 0.0, height = 0.0;
+                foreach (SupportTarget member in run.Members)
+                {
+                    MEPCurve curve = member.Curve;
+                    bool isPipe = curve is Pipe;
+                    width = Math.Max(width, isPipe ? curve.Diameter : curve.Width);
+                    height = Math.Max(height, isPipe ? curve.Diameter : curve.Height);
+                }
 
                 double length = line.Length;
                 double lengthMargin = SupportConstants.SectionMarginRatio * length;
-                XYZ min, max;
-                if (curve is Pipe)
-                {
-                    double diameter = curve.Diameter;
-                    double margin = SupportConstants.SectionMarginRatio * diameter;
-                    min = new XYZ(-(lengthMargin + (length / 2)), -(margin + (diameter / 2)), -(margin + (diameter / 2)));
-                    max = new XYZ(lengthMargin + (length / 2), margin + (diameter / 2), margin + (diameter / 2));
-                }
-                else
-                {
-                    double width = curve.Width;
-                    double widthMargin = SupportConstants.SectionMarginRatio * width;
-                    double height = curve.Height;
-                    double heightMargin = SupportConstants.SectionMarginRatio * height;
-                    min = new XYZ(-(lengthMargin + (length / 2)), -(heightMargin + (height / 2)), -(widthMargin + (width / 2)));
-                    max = new XYZ(lengthMargin + (length / 2), heightMargin + (height / 2), widthMargin + (width / 2));
-                }
+                double widthMargin = SupportConstants.SectionMarginRatio * width;
+                double heightMargin = SupportConstants.SectionMarginRatio * height;
+                XYZ min = new XYZ(-(lengthMargin + (length / 2)), -(heightMargin + (height / 2)), -(widthMargin + (width / 2)));
+                XYZ max = new XYZ(lengthMargin + (length / 2), heightMargin + (height / 2), widthMargin + (width / 2));
 
                 XYZ direction = line.Direction;
                 Transform sectionTransform = Transform.Identity;
@@ -114,10 +112,10 @@ namespace Hangers.Services
         }
 
         // ------------------------------------------------------------ locking
-        /// <summary>Locks a support to one element (duct, cable tray or single pipe).</summary>
+        /// <summary>Locks a support to one element (duct, cable tray or single pipe). Runs inside the caller's open transaction.</summary>
         public bool LockToElement(FamilyInstance support, MEPCurve curve, ViewSection section)
         {
-            using (Transaction transaction = new Transaction(_document, "Lock Support"))
+            using (SubTransaction transaction = new SubTransaction(_document))
             {
                 try
                 {
@@ -151,10 +149,10 @@ namespace Hangers.Services
             }
         }
 
-        /// <summary>Locks a support to two pipes (double pipes).</summary>
+        /// <summary>Locks a support to two pipes (double pipes). Runs inside the caller's open transaction.</summary>
         public bool LockToPipes(FamilyInstance support, MEPCurve pipe1, MEPCurve pipe2, ViewSection section)
         {
-            using (Transaction transaction = new Transaction(_document, "Lock Support"))
+            using (SubTransaction transaction = new SubTransaction(_document))
             {
                 try
                 {
@@ -193,7 +191,7 @@ namespace Hangers.Services
             }
         }
 
-        private static void RollBackIfStarted(Transaction transaction)
+        private static void RollBackIfStarted(SubTransaction transaction)
         {
             if (transaction.GetStatus() == TransactionStatus.Started) transaction.RollBack();
         }

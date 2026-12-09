@@ -10,7 +10,8 @@ namespace Hangers.Models
     public sealed class SupportSettings
     {
         public SupportCategory Category { get; set; }
-        public ElementId SymbolId { get; set; }
+        /// <summary>Name of the built-in family to place (it is loaded into the project at the start of the run).</summary>
+        public string FamilyName { get; set; }
 
         public bool UseLinkedFile { get; set; }
         public ElementId LinkInstanceId { get; set; }

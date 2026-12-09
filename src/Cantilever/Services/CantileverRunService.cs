@@ -23,34 +23,24 @@ namespace Cantilever.Services
             _request = request;
         }
 
-        /// <param name="progress">Null for a run without the progress window (one picked element).</param>
         public RunReport Run(IProgressReporter progress)
         {
             Document document = _uiDocument.Document;
             RunReport report = new RunReport();
 
-            FamilySymbol symbol = document.GetElement(_request.Settings.SymbolId) as FamilySymbol;
-            if (symbol == null) throw new UserFacingException("The chosen family type is no longer in the project. Close the window and open it again.");
-
             List<MEPCurve> elements = CollectElements(document);
-            WallProbeService wallProbe = new WallProbeService(document, ActiveView3DHelper.GetActiveView3D(document, "the walls"));
+            HostProbeService hostProbe = new HostProbeService(document, ActiveView3DHelper.GetActiveView3D(document, "the walls"));
 
-            WallTarget pickedWall = null;
-            if (_request.Mode == RunMode.PickedWallAndElement)
-            {
-                pickedWall = _request.PickedWall;
-                if (pickedWall == null || !wallProbe.CanResolve(pickedWall))
-                    throw new UserFacingException("The picked wall is no longer in the model, or its link is not loaded. Pick the wall again.");
-            }
-
-            CantileverPlacementService placement = new CantileverPlacementService(document, symbol, wallProbe, _request.Settings, report);
 
             using (TransactionGroup group = new TransactionGroup(document, TransactionGroupName))
             {
                 group.Start();
                 try
                 {
-                    ActivateSymbol(document, symbol);
+                    // The add-in's own copy of the family, loaded over whatever the project holds (see KemetKit.BuiltInFamilyLoader).
+                    FamilySymbol symbol = BuiltInFamilyLoader.LoadIntoProject(document, _request.Settings.FamilyName);
+                    CantileverPlacementService placement = new CantileverPlacementService(document, symbol, hostProbe, _request.Settings, report);
+
                     for (int i = 0; i < elements.Count; i++)
                     {
                         if (progress != null)
@@ -63,7 +53,7 @@ namespace Cantilever.Services
                             progress.Report(i, elements.Count, Describe(elements[i]));
                         }
 
-                        placement.PlaceOn(elements[i], pickedWall);
+                        placement.PlaceOn(elements[i]);
                     }
 
                     if (progress != null && !report.IsCancelled) progress.Report(elements.Count, elements.Count, string.Empty);
@@ -78,17 +68,9 @@ namespace Cantilever.Services
             return report;
         }
 
-        /// <summary>The selection at the moment of the run (it may have changed while the window was open), or the picked element.</summary>
+        /// <summary>The selection at the moment of the run (it may have changed while the window was open).</summary>
         private List<MEPCurve> CollectElements(Document document)
         {
-            if (_request.Mode == RunMode.PickedWallAndElement)
-            {
-                MEPCurve picked = _request.PickedElementId == null ? null : document.GetElement(_request.PickedElementId) as MEPCurve;
-                if (picked == null || !MepCurveSizeHelper.IsSupported(picked))
-                    throw new UserFacingException("The picked element is no longer in the model. Pick the element again.");
-                return new List<MEPCurve> { picked };
-            }
-
             List<MEPCurve> selected = _uiDocument.Selection.GetElementIds()
                 .Select(document.GetElement)
                 .Where(MepCurveSizeHelper.IsSupported)
@@ -97,17 +79,6 @@ namespace Cantilever.Services
             if (selected.Count == 0)
                 throw new UserFacingException("Select the ducts, pipes or cable trays to support in Revit, then click Place supports again.");
             return selected;
-        }
-
-        private static void ActivateSymbol(Document document, FamilySymbol symbol)
-        {
-            if (symbol.IsActive) return;
-            using (Transaction transaction = new Transaction(document, "Activate Family Type"))
-            {
-                transaction.Start();
-                symbol.Activate();
-                transaction.Commit();
-            }
         }
 
         private static string Describe(Element element)

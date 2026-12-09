@@ -61,3 +61,6 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Revit families embedded in the add-ins (src/<Addin>/Families): binary, never touch line endings
+*.rfa binary

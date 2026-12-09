@@ -9,6 +9,18 @@ namespace Cantilever.Helpers
         /// <summary>Shortest arm the old add-in placed (0.45932 ft): shorter arms are set to this.</summary>
         public const double MinArmLengthMillimeters = 140.0;
 
+        /// <summary>A column face closer than the wall face by less than this (10 mm) is flush with the wall: not in the way.</summary>
+        public const double ColumnFlushTolerance = 10.0 / 304.8;
+
+        /// <summary>
+        /// Lowest cosine of the angle between element and wall used for the arm (about 84 degrees): an element almost square to the
+        /// wall would get an endless arm; Max arm length skips such positions anyway.
+        /// </summary>
+        public const double MinWallAngleCosine = 0.1;
+
+        /// <summary>Default of the Max arm length field (mm).</summary>
+        public const string DefaultMaxArmLength = "1000";
+
         /// <summary>General tolerance for distance maths.</summary>
         public const double LengthTolerance = 1e-6;
 

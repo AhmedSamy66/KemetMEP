@@ -23,16 +23,21 @@ namespace Hangers.Services
 
         public RunReport Run(RunMode mode, IProgressReporter progress)
         {
-            SupportRunContext context = CreateContext(progress);
-            SupportTargetService targetService = new SupportTargetService(context);
-            SupportPlacementService placementService = new SupportPlacementService(context);
+            // Checked before anything is loaded: a wrong view or link must not leave a reloaded family behind.
+            View3D view = ActiveView3DHelper.GetActiveView3D(_uiDocument.Document, "the slabs");
+            SupportRunContext context = null;
 
-            using (TransactionGroup group = new TransactionGroup(context.Document, mode == RunMode.Create ? "Place Supports" : "Update Supports"))
+            using (TransactionGroup group = new TransactionGroup(_uiDocument.Document, mode == RunMode.Create ? "Place Supports" : "Update Supports"))
             {
                 group.Start();
                 try
                 {
-                    ActivateSymbol(context);
+                    // The add-in's own copy of the family, loaded over whatever the project holds (see KemetKit.BuiltInFamilyLoader).
+                    FamilySymbol symbol = BuiltInFamilyLoader.LoadIntoProject(_uiDocument.Document, _settings.FamilyName);
+                    context = CreateContext(symbol, view, progress);
+                    SupportTargetService targetService = new SupportTargetService(context);
+                    SupportPlacementService placementService = new SupportPlacementService(context);
+
                     if (mode == RunMode.Create)
                         new SupportCreateService(context, targetService, placementService).CreateSupports();
                     else
@@ -41,6 +46,7 @@ namespace Hangers.Services
                 }
                 catch (OperationCanceledException)
                 {
+                    if (context == null) throw;   // cancelled before any work: nothing to keep
                     context.Report.IsCancelled = true;
                     group.Assimilate();   // keep what was done so far
                 }
@@ -53,13 +59,10 @@ namespace Hangers.Services
             return context.Report;
         }
 
-        private SupportRunContext CreateContext(IProgressReporter progress)
+        private SupportRunContext CreateContext(FamilySymbol symbol, View3D view, IProgressReporter progress)
         {
             Document document = _uiDocument.Document;
             RunReport report = new RunReport();
-
-            FamilySymbol symbol = document.GetElement(_settings.SymbolId) as FamilySymbol;
-            if (symbol == null) throw new UserFacingException("Select a family type first.");
 
             SupportRunContext context = new SupportRunContext();
             context.UiDocument = _uiDocument;
@@ -85,22 +88,11 @@ namespace Hangers.Services
                 context.ToHost = Transform.Identity;
             }
 
-            View3D view = ActiveView3DHelper.GetActiveView3D(document, "the slabs");
-            SlabProbeService slabProbe = new SlabProbeService(view);
-            context.Strategy = SupportStrategy.Create(_settings, document, symbol, slabProbe);   // also checks the family type parameters
+            SlabProbeService slabProbe = new SlabProbeService(document, view);
+            context.SlabProbe = slabProbe;
+            context.Strategy = SupportStrategy.Create(_settings, document, symbol, slabProbe);   // also checks the family parameters
             context.LockService = _settings.UseLinkedFile ? null : new AlignmentLockService(document, report);
             return context;
-        }
-
-        private static void ActivateSymbol(SupportRunContext context)
-        {
-            if (context.Symbol.IsActive) return;
-            using (Transaction transaction = new Transaction(context.Document, "Activate Family Type"))
-            {
-                transaction.Start();
-                context.Symbol.Activate();
-                transaction.Commit();
-            }
         }
     }
 }

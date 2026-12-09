@@ -21,7 +21,7 @@ namespace Hangers.Services.Strategies
             _maxSisterDistance = maxSisterDistance;
         }
 
-        public override SupportPlacement PlanPlacement(SupportTarget target, XYZ basePoint)
+        public override SupportPlacement PlanPlacement(SupportTarget target, XYZ basePoint, bool requireBothRods, out PlacementSkip skip)
         {
             // 1) the nearest sister pipe, looking to both sides of the first pipe
             SupportTarget sister = null;
@@ -44,7 +44,11 @@ namespace Hangers.Services.Strategies
                     isOnSideDirection = candidateIsOnSideDirection;
                 }
             }
-            if (sister == null || bestSurfaceDistance > _maxSisterDistance) return null;
+            if (sister == null || bestSurfaceDistance > _maxSisterDistance)
+            {
+                skip = PlacementSkip.NoSister;
+                return null;
+            }
 
             // 2) the rods go outside both pipes: one ray on each outer side
             XYZ towardSister = isOnSideDirection ? target.SideDirection : target.OppositeSideDirection;
@@ -55,8 +59,8 @@ namespace Hangers.Services.Strategies
 
             SlabHit host;
             double distance, rod1Reduction, rod2Reduction;
-            if (!TryChooseHostSlab(SlabProbe.FindSlabAbove(point1), SlabProbe.FindSlabAbove(point2),
-                                   out host, out distance, out rod1Reduction, out rod2Reduction))
+            if (!TryChooseHostSlab(SlabProbe.FindSlabAbove(point1), SlabProbe.FindSlabAbove(point2), requireBothRods,
+                                   out host, out distance, out rod1Reduction, out rod2Reduction, out skip))
                 return null;
 
             return new SupportPlacement
@@ -68,14 +72,17 @@ namespace Hangers.Services.Strategies
                 Rod1Reduction = rod1Reduction,
                 Rod2Reduction = rod2Reduction,
                 Sister = sister,
-                SisterAxisDistance = bestAxisDistance
+                SisterAxisDistance = bestAxisDistance,
+                HostIsBeam = host.IsBeam
             };
         }
 
         /// <summary>
-        /// Geometric version of "shoot a horizontal ray from pipe 1 and see whether it hits pipe 2".
-        /// surfaceDistance = distance from the point on pipe 1 to the surface of the sister,
-        /// axisDistance = distance to its axis.
+        /// Is the candidate a sister at this support? It must exist straight across (in plan) from the point, and the bottoms of the
+        /// two insulated pipes must meet there (the trapeze sits under both). Any sizes pair up: the old test - a horizontal ray from
+        /// the axis of pipe 1 must hit pipe 2 - failed from a large pipe to a small one.
+        /// surfaceDistance = gap between the two pipes (outer surface to outer surface, in plan),
+        /// axisDistance = horizontal distance between the axes (old: the slanted 3D distance, too long when the sizes differ).
         /// </summary>
         private static bool TryReachSister(SupportTarget target, SupportTarget candidate, XYZ point,
                                            out double surfaceDistance, out double axisDistance, out bool isOnSideDirection)
@@ -84,22 +91,23 @@ namespace Hangers.Services.Strategies
             axisDistance = 0.0;
             isOnSideDirection = true;
 
+            // the point of the candidate's axis straight across from the support point, in plan
             XYZ candidateStart = candidate.CenterLine.GetEndPoint(0);
-            double along = point.Subtract(candidateStart).DotProduct(candidate.Direction);
+            XYZ direction = candidate.Direction;
+            double horizontal = Math.Sqrt(direction.X * direction.X + direction.Y * direction.Y);
+            XYZ offset = point.Subtract(candidateStart);
+            double along = (offset.X * direction.X + offset.Y * direction.Y) / (horizontal * horizontal);
             if (along < 0.0 || along > candidate.Length) return false;     // the sister does not exist at this position
+            XYZ foot = candidateStart.Add(direction.Multiply(along));
 
-            XYZ foot = candidateStart.Add(candidate.Direction.Multiply(along));
-            XYZ toSister = foot.Subtract(point);
-            axisDistance = toSister.GetLength();
+            double targetBottom = point.Z - target.BottomOffset;
+            double sisterBottom = foot.Z - candidate.BottomOffset;
+            if (Math.Abs(targetBottom - sisterBottom) > SupportConstants.SisterBottomTolerance) return false;
 
-            double sideOffset = toSister.DotProduct(target.SideDirection);  // signed horizontal offset
-            if (Math.Abs(sideOffset) < SupportConstants.LengthTolerance) return false;
-
-            double radius = candidate.OuterDiameter / 2.0;
-            double heightOffset = toSister.Z;
-            if (Math.Abs(heightOffset) >= radius) return false;             // the ray passes above or below the sister
-
-            surfaceDistance = Math.Abs(sideOffset) - Math.Sqrt((radius * radius) - (heightOffset * heightOffset));
+            double sideOffset = foot.Subtract(point).DotProduct(target.SideDirection);   // signed horizontal offset
+            axisDistance = Math.Abs(sideOffset);
+            surfaceDistance = axisDistance - (target.OuterDiameter / 2.0) - (candidate.OuterDiameter / 2.0);
+            if (surfaceDistance <= 0.0) return false;                       // overlapping pipes: not a pair
             isOnSideDirection = sideOffset > 0.0;
             return true;
         }
@@ -119,11 +127,17 @@ namespace Hangers.Services.Strategies
             return support;
         }
 
-        public override IList<KeyValuePair<string, double>> GetExpectedValues(SupportTarget target)
+        public override IList<KeyValuePair<string, double>> GetExpectedValues(SupportTarget target, SupportPlacement placement)
         {
             List<KeyValuePair<string, double>> values = new List<KeyValuePair<string, double>>();
             values.Add(Pair(SupportParameterNames.PipeDiameter1, target.OuterDiameter));
             values.Add(Pair(SupportParameterNames.Insulation1, target.InsulationThickness));
+            if (placement != null && placement.Sister != null)
+            {
+                // the second pipe too (old Update compared the first pipe only)
+                values.Add(Pair(SupportParameterNames.PipeDiameter2, placement.Sister.OuterDiameter));
+                values.Add(Pair(SupportParameterNames.Insulation2, placement.Sister.InsulationThickness));
+            }
             return values;
         }
     }

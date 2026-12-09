@@ -87,5 +87,7 @@ Linked as source into every add-in that sets `UseKemetDesign`, like the design s
 | `ExternalEventHandlerBase<TRequest>` | base of every ExternalEvent handler: a window hands a request to `TryRaise`, `HandleRequest` runs in Revit's API context |
 | `UserFacingException` | something the user has to fix; its message is shown as it is (inline in the window, a TaskDialog only when there is no window) |
 | `UserSettingsFile<T>` | remembered values in `%LOCALAPPDATA%\MEPPanel\<name>.settings` (XML); never fails the add-in |
+| `BuiltInFamilyLoader` + `BuiltInFamily`, `BuiltInFamilyPreview` | families shipped inside the add-in DLL (`src/<Addin>/Families/*.rfa`, embedded by `Directory.Build.targets`): loaded over the project copy before each run, listed with their picture (Hangers, Cantilever) |
 | `ActiveView3DHelper` | the active 3D view for ray tools, or a message - never another 3D view picked silently (Hangers, Cantilever) |
 | `ProgressRun` + `ProgressWindow`, `IProgressReporter` | a long run inside a handler: progress window with Cancel, Revit's main window disabled meanwhile (Hangers, Cantilever) |
+| `SupportLayout` | where supports go along an element: `Create` (none / one in the middle / from the ends, max spacing) and `FillGaps` (an update completing existing supports) - one copy of the rules (Hangers, Cantilever) |

@@ -20,6 +20,8 @@ namespace Hangers.Services
         public FamilySymbol Symbol { get; set; }
         public SupportSettings Settings { get; set; }
         public SupportStrategy Strategy { get; set; }
+        /// <summary>Shared by every strategy of the run (Update makes one per family found on the elements).</summary>
+        public SlabProbeService SlabProbe { get; set; }
         public AlignmentLockService LockService { get; set; }
         public RunReport Report { get; set; }
         public IProgressReporter Progress { get; set; }

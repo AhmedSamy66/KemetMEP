@@ -36,10 +36,8 @@ namespace Cantilever.Handlers
                 UIDocument uiDocument = WindowDocumentHelper.GetWindowDocument(application, _document);
                 CantileverRunService runService = new CantileverRunService(uiDocument, request);
 
-                // Many selected elements can take a while: progress window + Cancel. One picked element is quick.
-                report = request.Mode == RunMode.SelectedElements
-                    ? ProgressRun.Run(application.MainWindowHandle, DialogTitle, "Element", progress => runService.Run(progress))
-                    : runService.Run(null);
+                // Many selected elements can take a while: progress window + Cancel.
+                report = ProgressRun.Run(application.MainWindowHandle, DialogTitle, "Element", progress => runService.Run(progress));
             }
             catch (UserFacingException ex)
             {
